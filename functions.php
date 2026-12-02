@@ -4,7 +4,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'HCC_VERSION', '1.16.0' );
+define( 'HCC_VERSION', '1.16.1' );
 
 require get_template_directory() . '/inc/shortcode-calculator.php';
 // v1.8.0 SEO-audit implementation (see docs in the delivery package).
@@ -186,7 +186,7 @@ function hcc_page_definitions() {
 
 <h2>How Big Is a 5 Marla Plot?</h2>
 [hcc_size_box marla="5"]
-<p>In Pakistan, 1 Marla equals 225 sq ft, so a 5 Marla plot works out to 1,125 sq ft of land. It is one of the most common plot sizes for a first home, especially in housing societies around Lahore, Karachi, Faisalabad and Islamabad's satellite towns. Because the plot itself is compact, most 5 Marla houses are built as a single storey, though a growing number of owners choose a double storey design to fit more bedrooms onto the same piece of land.</p>
+<p>In Pakistan, 1 Marla equals 225 sq ft, so a 5 Marla plot works out to 1,125 sq ft of land. It is one of the most common plot sizes for a first home, especially in housing societies around Lahore, Karachi, Faisalabad and Islamabad's satellite towns. Both single and double storey are common on this size: single storey keeps the budget lower, while a double storey design fits more bedrooms onto the same piece of land.</p>
 <p>Local building bylaws typically allow roughly {$p5['coverage']}% ground coverage on a plot this size once front and side setbacks are accounted for, which is why this calculator suggests around {$p5['covered']} sq ft of covered area for a single storey 5 Marla house. If your own approved drawing shows a different figure, simply edit the "Covered Area" field in the calculator above — every other number recalculates instantly.</p>
 <p class="hint">Note: this guide uses 1 Marla = 225 sq ft ("Society Marla"), the most common standard across Pakistan today. Some plots use 250, 272 or 272.25 sq ft per Marla instead — if yours does, select it from the "Marla / Kanal Standard" dropdown in the calculator above (see our <a href="{$hcc_marla_url}">full guide to Pakistan's Marla &amp; Kanal standards</a> for a detailed comparison). Only the plot-size-to-sq-ft conversion changes; once your covered area is set correctly, every cost figure on this page still applies.</p>
 
@@ -490,7 +490,7 @@ HTML;
 <h2>Structural Budgeting</h2>
 <ul>
 <li><strong><a href="{$hcc_grey_url}">Grey Structure Cost Calculator</a></strong> — a dedicated tool for pricing the structural shell only, for anyone building in phases.</li>
-<li><strong><a href="{$hcc_u['lanter-roof-slab-cost-pakistan']}">Lanter (Roof Slab) Cost Calculator</a></strong> — cement, steel and material cost per sq ft of an RCC roof slab.</li>
+<li><strong><a href="{$hcc_u['lanter-roof-slab-cost-pakistan']}">Lanter (Roof Slab) Cost Calculator</a></strong> — cement, steel and material cost per sq ft of an RCC roof slab. Detailed slab estimates: <a href="https://slabcostcalculator.com/" rel="noopener" target="_blank">SlabCostCalculator.com</a>.</li>
 </ul>
 
 <h2>Calculate Your Own Cost</h2>

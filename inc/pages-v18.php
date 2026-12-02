@@ -261,7 +261,7 @@ HTML
 <h2>Cement rate used in our calculator</h2>
 [hcc_material_rates]
 
-<h2>Brand-wise cement prices</h2>
+<h2>Cement price by city (PBS) and brand</h2>
 [hcc_market_prices material="cement"]
 <p>Well-known brands in Pakistan include Lucky, DG Khan, Bestway, Maple Leaf, Fauji, Pioneer, Kohat, Cherat, Askari and Power cement. Prices differ between north and south because of transport from the plant, so a Karachi dealer and a Lahore dealer will quote different numbers for the same brand.</p>
 
