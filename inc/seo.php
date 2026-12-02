@@ -144,7 +144,8 @@ function hcc_llms_txt() {
 	$t .= $line( 'construction-cost-guides', 'All guides (hub)' );
 	$t .= "\n## Cities\n";
 	$t .= $line( 'construction-cost-by-city', 'Construction cost by city (hub)' );
-	foreach ( array( 'lahore', 'karachi', 'islamabad' ) as $c ) $t .= $line( 'construction-cost-' . $c, 'Construction cost ' . ucfirst( $c ) );
+	foreach ( hcc_city_page_cities() as $c ) $t .= $line( 'construction-cost-' . $c, 'Construction cost ' . ucfirst( $c ) . ' (per sq ft, labour rate, cement price)' );
+	$t .= "\nEach guide page also has a short \"Roman Urdu mein jawab\" section with the same figures in Roman Urdu.\n";
 	$t .= "\n## Materials & data\n";
 	$t .= $line( 'construction-material-rates', 'Construction material rates (hub)' );
 	$t .= $line( 'cement-rate-today-pakistan', 'Cement rate in Pakistan' );

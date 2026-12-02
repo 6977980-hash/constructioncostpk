@@ -20,6 +20,10 @@ function hcc_v18_page_definitions() {
 	$e4 = hcc_estimate( 900, 1 ); $e4g = hcc_estimate( 900, 1, 'grey' ); $e4d = hcc_estimate( 900, 2 );
 	$r = hcc_default_calc_rates();
 	$cityrate = function ( $c, $t = 'complete' ) { return hcc_format_pkr( hcc_rate_per_sqft( $t, $c ) ); };
+	// v1.16.0: each city's cement price per bag (PBS weekly city prices).
+	$cemrate = function ( $c ) { return 'PKR ' . number_format( hcc_city_cement_rate( $c ) ); };
+	$cem_nat = 'PKR ' . number_format( $r['cement'] );
+	$cem_cmp = function ( $c ) use ( $r ) { $d = hcc_city_cement_rate( $c ) - $r['cement']; return abs( $d ) < 5 ? 'about the same as' : ( $d > 0 ? 'above' : 'below' ); };
 	$b = hcc_base_qty_per_sqft();
 	foreach ( array( 'e3', 'e3g', 'e3d', 'e4', 'e4g', 'e4d' ) as $v ) {
 		${$v}['total_fmt'] = hcc_format_pkr( ${$v}['grandTotal'] );
@@ -144,6 +148,10 @@ HTML
 <h2>Lahore construction rates per sq ft</h2>
 [hcc_city_rates city="lahore"]
 
+<h2>Labour rate and cement price in Lahore</h2>
+<p>Hiring a thekedar for labour only and buying the material yourself? These are the labour rates per sq ft and the cement price we use for Lahore.</p>
+[hcc_city_labour city="lahore"]
+
 <h2>What do common Lahore plot sizes cost?</h2>
 <p>Lahore plots are sold in Marla and Kanal. Most private schemes (DHA, Bahria Town, LDA Avenue and similar) use the 225 sq ft "society Marla", while older revenue records and some peripheral areas use 272.25 sq ft — confirm which one your plot uses on our <a href="{$u('marla-kanal-standards-pakistan')}">Marla standards guide</a>.</p>
 [hcc_city_plots city="lahore"]
@@ -154,7 +162,7 @@ HTML
 <h2>What makes Lahore construction cost different?</h2>
 <ul>
 <li><strong>Society rules add cost:</strong> DHA and Bahria require approved drawings, specific boundary wall designs and completion inspections, and some charge for water/sewer connections separately.</li>
-<li><strong>Material supply is close by:</strong> cement from Punjab plants and steel from Lahore mills keep material transport lower than in many smaller cities — Lahore is our base city (factor 1.00).</li>
+<li><strong>Material prices:</strong> steel from Lahore mills keeps steel transport short, but cement in Lahore ({$cemrate('lahore')} per bag in Pakistan Bureau of Statistics weekly city prices) is {$cem_cmp('lahore')} the national average of {$cem_nat}. The calculator uses Lahore's own cement price. Lahore is our base city for labour (factor 1.00).</li>
 <li><strong>Labour demand is high:</strong> skilled masons and tile fixers in Lahore charge more than in Gujranwala, Sargodha or Multan, which is why smaller Punjab cities such as Gujranwala, Sargodha and Multan come out about {$punjab_cheaper} cheaper per sq ft for a complete house.</li>
 <li><strong>Water table and soil:</strong> in low-lying parts of the city, plan damp-proofing and plinth height carefully — the cost is small compared with repairing rising damp later.</li>
 </ul>
@@ -175,6 +183,9 @@ HTML
 <h2>Karachi construction rates per sq ft</h2>
 [hcc_city_rates city="karachi"]
 
+<h2>Labour rate and cement price in Karachi</h2>
+[hcc_city_labour city="karachi"]
+
 <h2>What do Karachi plot sizes cost to build?</h2>
 <p>Unlike Punjab, Karachi plots are sold in <strong>square yards</strong> (1 sq yd = 9 sq ft): 120, 240, 400, 500 and 1,000 sq yd are the common sizes. A 120 sq yd plot (1,080 sq ft) is slightly smaller than a 5 Marla (1,125 sq ft) plot, and most are built ground + 1. Where the Marla is used, Karachi and cantonment areas often use 250 sq ft per Marla.</p>
 [hcc_city_plots city="karachi"]
@@ -190,7 +201,7 @@ HTML
 <ul>
 <li><strong>Salty groundwater and sea air:</strong> in coastal and low-lying areas engineers often recommend sulphate-resisting cement for foundations, a thicker concrete cover over steel and good damp-proofing — all of which add a little to the grey structure cost but prevent rusting and spalling later.</li>
 <li><strong>Water supply:</strong> many Karachi homes budget for an underground tank and a larger overhead tank because of irregular line water — add it as an extra in your estimate.</li>
-<li><strong>Labour and transport:</strong> the calculator's Karachi factor (0.98) puts labour and finishing slightly below Lahore; material prices are close to the national average.</li>
+<li><strong>Labour and cement:</strong> the calculator's Karachi factor (0.98) puts labour and finishing slightly below Lahore, and Karachi's cement price ({$cemrate('karachi')} per bag in Pakistan Bureau of Statistics weekly city prices) is {$cem_cmp('karachi')} the national average of {$cem_nat}.</li>
 <li><strong>Heat and ventilation:</strong> roof insulation and cross-ventilation are worth budgeting for; they cut electricity bills in a city with long summers.</li>
 </ul>
 <p>Compare with <a href="{$u('construction-cost-lahore')}">Lahore construction rates</a> or <a href="{$u('construction-cost-islamabad')}">Islamabad costs</a>, see every city in the <a href="{$u('construction-cost-by-city')}">cost by city table</a>, or open the <a href="{$home}">main calculator</a>.</p>
@@ -210,12 +221,15 @@ HTML
 <h2>Islamabad construction rates per sq ft</h2>
 [hcc_city_rates city="islamabad"]
 
+<h2>Labour rate and cement price in Islamabad</h2>
+[hcc_city_labour city="islamabad"]
+
 <h2>What do Islamabad plot sizes cost to build?</h2>
 <p>CDA sectors are planned around plot dimensions rather than Marla: 25×50 ft (about 5.5 Marla), 30×60 ft (8 Marla), 35×70 ft (about 11 Marla), 40×80 ft (about 14 Marla) and 50×90 ft (1 Kanal). Most are built double storey.</p>
 [hcc_city_plots city="islamabad"]
 
 <h2>Rawalpindi, DHA and Bahria Town</h2>
-<p>Many "Islamabad" plots are actually in Rawalpindi district or in private societies along GT Road and the Islamabad Expressway, such as DHA Islamabad and Bahria Town. Labour in Rawalpindi is a little cheaper than in the CDA sectors, so the calculator uses a lower city factor there:</p>
+<p>Many "Islamabad" plots are actually in Rawalpindi district or in private societies along GT Road and the Islamabad Expressway, such as DHA Islamabad and Bahria Town. Labour in Rawalpindi is a little cheaper than in the CDA sectors, so the calculator uses a lower city factor there (full details in our <a href="{$u('construction-cost-rawalpindi')}">Rawalpindi construction cost guide</a>):</p>
 [hcc_city_rates city="rawalpindi"]
 <p>Societies follow their own bylaws on coverage, setbacks and elevations, so the covered area you are allowed to build can differ from a CDA sector plot of the same size. Check the society's current building regulations before finalising the drawing, then enter that covered area in the calculator above.</p>
 
@@ -330,12 +344,15 @@ HTML
 	$defs['construction-cost-by-city'] = array(
 		'title' => 'Construction Cost by City in Pakistan (2026)',
 		'content' => <<<HTML
-<p class="quick-answer-box"><strong>Quick answer:</strong> in {$y}, standard-quality complete house construction costs about {$cityrate('islamabad')} per sq ft in Islamabad, {$cityrate('lahore')} in Lahore and {$cityrate('karachi')} in Karachi, and less in smaller cities such as Multan and Peshawar. Differences come mainly from labour and finishing rates.</p>
+<p class="quick-answer-box"><strong>Quick answer:</strong> in {$y}, standard-quality complete house construction costs about {$cityrate('islamabad')} per sq ft in Islamabad, {$cityrate('lahore')} in Lahore and {$cityrate('karachi')} in Karachi, and less in smaller cities such as Multan and Peshawar. Differences come from each city's labour rates and its own cement price.</p>
 <h2>Cost per sq ft in every city</h2>
 [hcc_city_table]
+<h2>Labour rate and cement price by city</h2>
+<p>Labour-only (theka) rates per sq ft and the cement price per bag in each city. Cement prices follow the Pakistan Bureau of Statistics weekly retail prices for each city; labour rates follow our city factors, documented on the <a href="{$u('methodology')}">methodology page</a>.</p>
+[hcc_city_labour_table]
 <h2>Detailed city guides</h2>
 [hcc_hub_list cluster="city"]
-<p>More city guides (Rawalpindi, Faisalabad, Multan, Peshawar, Gujranwala, Sialkot) are being prepared with local authority and plot-size details. Meanwhile, select your city in the <a href="{$home}">main construction cost calculator</a>.</p>
+<p>Building in Sialkot, Hyderabad or another city? Pick it in the <a href="{$home}">main construction cost calculator</a>; it uses that city's labour rate and cement price.</p>
 HTML
 	);
 
@@ -361,7 +378,7 @@ HTML
 <h2>1. Covered area</h2>
 <p>If you don't enter covered area, the calculator suggests one from the plot size and number of storeys using typical ground-coverage ratios, multiplied by the number of storeys: 85% for plots up to 1,125 sq ft (5 Marla), 75% from 1,575 to 2,250 sq ft (7 to 10 Marla), 65% at 4,500 sq ft (1 Kanal) and 55% from 9,000 sq ft (2 Kanal). Between those sizes the ratio changes smoothly, so a bigger plot never gets less covered area than a smaller one.</p>
 <h2>2. Grey structure</h2>
-<p><strong>Quantity</strong> = covered area × quantity per sq ft × quality factor × design factor × storey factor. <strong>Materials</strong> = quantity × material rate × city material factor. <strong>Labour</strong> = covered area × structure labour rate × city factor × storey factor × design labour factor. The storey factor adds 3% per extra storey. The city material factor applies only 35% of the city factor, because materials vary less between cities than labour does, and it is applied only to our default rates: a rate you type in yourself is used exactly as entered. A basement costs 45% more per sq ft than the grey structure above it; its area is added to the material quantities, to the finishing area and to the area used for cost per sq ft.</p>
+<p><strong>Quantity</strong> = covered area × quantity per sq ft × quality factor × design factor × storey factor. <strong>Materials</strong> = quantity × material rate × city material factor; cement instead uses the city's own price per bag from the Pakistan Bureau of Statistics weekly retail prices (since December 2026). <strong>Labour</strong> = covered area × structure labour rate × city factor × storey factor × design labour factor. The storey factor adds 3% per extra storey. The city material factor applies only 35% of the city factor, because materials vary less between cities than labour does, and it is applied only to our default rates: a rate you type in yourself is used exactly as entered. A basement costs 45% more per sq ft than the grey structure above it; its area is added to the material quantities, to the finishing area and to the area used for cost per sq ft.</p>
 <h2>3. Finishing and turnkey</h2>
 <p>Finishing = covered area (plus any basement) × finishing rate for the chosen quality, split into material (tiles 30%, woodwork 20%, plumbing 16%, electrical 15%, paint 12%, misc. 7%) and labour. Extra bathrooms beyond one per two bedrooms, and extra kitchens, are added at a fixed cost per room. Turnkey adds a per-sq-ft fit-out allowance (cabinets, wardrobes, fixtures).</p>
 <h2>4. Optional extras</h2>
@@ -386,7 +403,7 @@ HTML
 <p class="quick-answer-box"><strong>What this is:</strong> ConstructionCostPK's monthly snapshot of house construction cost per sq ft in 11 Pakistani cities, with the cement, steel and brick rates behind it and the change from the previous month. It is recalculated with the same engine as our calculator every time the default rates are updated.</p>
 [hcc_cost_index]
 <h2>How the index is calculated</h2>
-<p>Each figure is the cost per sq ft of a 1,000 sq ft single storey house at standard quality and typical design, using the default material rates of that month and each city's labour factor. See the full <a href="{$u('methodology')}">methodology</a>. You may quote these figures with a link to this page as the source.</p>
+<p>Each figure is the cost per sq ft of a 1,000 sq ft single storey house at standard quality and typical design, using the default material rates of that month, each city's own cement price and each city's labour factor. See the full <a href="{$u('methodology')}">methodology</a>. You may quote these figures with a link to this page as the source.</p>
 HTML
 	);
 

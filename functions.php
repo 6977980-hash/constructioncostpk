@@ -4,7 +4,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'HCC_VERSION', '1.15.0' );
+define( 'HCC_VERSION', '1.16.0' );
 
 require get_template_directory() . '/inc/shortcode-calculator.php';
 // v1.8.0 SEO-audit implementation (see docs in the delivery package).
@@ -15,6 +15,9 @@ require get_template_directory() . '/inc/seo.php';
 require get_template_directory() . '/inc/features.php';
 require get_template_directory() . '/inc/pages-v18.php';
 require get_template_directory() . '/inc/pages-v110.php';
+// v1.16.0: six more city guides + city labour/cement tables.
+require get_template_directory() . '/inc/pages-v116.php';
+require get_template_directory() . '/inc/roman-urdu.php';
 require get_template_directory() . '/inc/migrations.php';
 // v1.9.0: theme pages render live from their templates ([hcc_page]).
 require get_template_directory() . '/inc/live-pages.php';
@@ -668,6 +671,7 @@ function hcc_create_pages_and_menu() {
 add_action( 'after_switch_theme', 'hcc_create_pages_and_menu' );
 add_action( 'after_switch_theme', function () {
 	hcc_ensure_v110_pages();
+	hcc_ensure_v116_pages();
 	hcc_ensure_plot_thumbnails();
 	hcc_run_v18_migration();
 	hcc_run_v19_migration();
@@ -694,6 +698,7 @@ function hcc_maybe_sync_pages() {
 	if ( wp_doing_ajax() || ! current_user_can( 'manage_options' ) ) return;
 	hcc_create_pages_and_menu();
 	hcc_ensure_v110_pages();
+	hcc_ensure_v116_pages();
 	hcc_ensure_plot_thumbnails();
 	hcc_ensure_guides_nav_item();
 	hcc_run_v18_migration();
