@@ -430,7 +430,7 @@
     var c = cityEl.value, qEl = document.querySelector('input[name="quality"]:checked');
     var qk = qEl && QUALITY[qEl.value] ? qEl.value : "standard", q = QUALITY[qk];
     var f = CITY_FACTORS[c] != null ? CITY_FACTORS[c] : CITY_FACTORS.other;
-    var cem = CITY_CEMENT[c] > 0 ? CITY_CEMENT[c] : DEFAULT_RATES.cement;
+    var cem = CITY_CEMENT[c] > 0 ? CITY_CEMENT[c] : DEFAULT_RATES.cement * (1 + (f - 1) * 0.35); // same as the engine's matCityFactor
     var strong = document.createElement("strong");
     strong.textContent = cityLabel(c) + " rates:";
     note.textContent = "";

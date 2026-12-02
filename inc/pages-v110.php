@@ -138,7 +138,7 @@ function hcc_v110_faq_items( $key ) {
 		$s5 = hcc_estimate( 1125, 1 ); $d5 = hcc_estimate( 1125, 2 ); $d10 = hcc_estimate( 2250, 2 ); $g5 = hcc_estimate( 1125, 2, 'grey' );
 		return array(
 			array( 'q' => 'How much does a double storey house cost in Pakistan in ' . hcc_year() . '?', 'a' => 'At standard quality in Lahore a double storey 5 Marla house (about ' . number_format( $d5['covered'] ) . ' sq ft) costs about ' . hcc_format_pkr( $d5['grandTotal'] ) . ', and a double storey 10 Marla house (about ' . number_format( $d10['covered'] ) . ' sq ft) about ' . hcc_format_pkr( $d10['grandTotal'] ) . '. Grey structure alone for the 5 Marla double storey is about ' . hcc_format_pkr( $g5['grandTotal'] ) . '.' ),
-			array( 'q' => 'Is double storey cheaper per sq ft than single storey?', 'a' => 'Not per sq ft: this calculator adds about 3% per extra storey for columns, steel and scaffolding. It is cheaper per bedroom, because the land, foundation and boundary are shared. On 5 Marla the second floor adds about ' . hcc_format_pkr( $d5['grandTotal'] - $s5['grandTotal'] ) . ' for ' . number_format( $d5['covered'] - $s5['covered'] ) . ' sq ft of extra space.' ),
+			array( 'q' => 'Is double storey cheaper per sq ft than single storey?', 'a' => 'Not per sq ft: this calculator adds about 3% per extra storey to the grey structure for columns, steel and scaffolding (about ' . hcc_storey_complete_premium() . '% on a complete house). It is cheaper per bedroom, because the land, foundation and boundary are shared. On 5 Marla the second floor adds about ' . hcc_format_pkr( $d5['grandTotal'] - $s5['grandTotal'] ) . ' for ' . number_format( $d5['covered'] - $s5['covered'] ) . ' sq ft of extra space.' ),
 			array( 'q' => 'Can I build the second floor later?', 'a' => 'Yes, many families do. Ask your structural engineer to design the foundation, columns and steel for two storeys from the start, and leave column steel (starter bars) out at the roof. Adding strength later is far more expensive than building it in.' ),
 			array( 'q' => 'Double storey ghar banane ka kharcha kitna hai?', 'a' => '5 Marla double storey ka kharcha standard quality par taqreeban ' . hcc_format_pkr( $d5['grandTotal'] ) . ' hai (Lahore rates). Upar wali manzil ka kharcha neeche wali se thora zyada hota hai, lekin zameen aur foundation dobara nahi lagti.' ),
 		);
@@ -182,6 +182,7 @@ function hcc_v110_page_definitions() {
 	$hcc_ver = HCC_VERSION;
 	$y = hcc_year();
 	$slab = esc_url( HCC_SLAB_SITE );
+	$storey_pct = hcc_storey_complete_premium(); // v1.16.1
 	$f = function ( $plot, $st, $type = 'complete', $city = 'lahore' ) {
 		$e = hcc_estimate( $plot, $st, $type, 'standard', $city );
 		return array( 'total' => hcc_format_pkr( $e['grandTotal'] ), 'covered' => number_format( $e['covered'] ), 'psf' => hcc_format_pkr( $e['costPerSqft'] ), 'raw' => $e['grandTotal'] );
@@ -328,7 +329,7 @@ HTML
 [house_cost_calculator mode="calculator_only" variant="double-storey" default_type="complete" faq="no" qa="no"]
 
 <h2>Why the second floor costs a little more per sq ft</h2>
-<p>The calculator adds about 3% per extra storey: bigger columns and footings, more steel, scaffolding and carrying material up. What you save is land, foundation area and the boundary wall, so a double storey house is cheaper per bedroom even though each sq ft costs slightly more.</p>
+<p>The calculator adds about 3% per extra storey to the grey structure: bigger columns and footings, more steel, scaffolding and carrying material up. Finishing costs the same on every floor, so the complete house comes out only about {$storey_pct}% dearer per sq ft. What you save is land, foundation area and the boundary wall, so a double storey house is cheaper per bedroom even though each sq ft costs slightly more.</p>
 
 <h2>Single storey now, second floor later?</h2>
 <ul>

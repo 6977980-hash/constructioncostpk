@@ -128,7 +128,9 @@ function hcc_city_labour_rates( $city ) {
 function hcc_city_rates_note_html( $city ) {
 	$labels = hcc_city_labels();
 	$L = isset( $labels[ $city ] ) ? $labels[ $city ] : 'Other city';
-	$cem = 'other' === $city ? hcc_default_calc_rates()['cement'] : hcc_city_cement_rate( $city );
+	$cf = hcc_city_factors();
+	// v1.16.1: 'Other city' has no PBS price; its cement is the national rate x the city material factor, as in the engine.
+	$cem = 'other' === $city ? round( hcc_default_calc_rates()['cement'] * ( 1 + ( $cf['other'] - 1 ) * 0.35 ) ) : hcc_city_cement_rate( $city );
 	$lab = hcc_city_labour_rates( $city );
 	return '<strong>' . esc_html( $L ) . ' rates:</strong> cement PKR ' . esc_html( number_format( $cem ) ) . '/bag · grey structure labour PKR ' . esc_html( number_format( $lab['standard'] ) ) . '/sq ft · finishing labour PKR ' . esc_html( number_format( $lab['finish'] ) ) . '/sq ft (standard quality)';
 }
