@@ -550,6 +550,9 @@
       addQty("Tiles / Flooring (approx.)", Math.round(result.totalArea * 1.05).toLocaleString("en-US") + " sq ft (incl. ~5% wastage)");
     }
 
+    updateMaterialList(result, inputs);
+    updateQuoteCheck(result, inputs);
+
     resultsSection.hidden = false;
     if (!noScroll) resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -675,6 +678,127 @@
       track("share", { method: "copy_link" });
     });
   }
+  /* --------------------------------------------------------------------------
+     v1.15.0 — material list for WhatsApp / copy. Plain text in Roman Urdu so a
+     thekedar or dealer can read it straight in the chat.
+  -------------------------------------------------------------------------- */
+  function intStr(n) { return Math.round(n).toLocaleString("en-US"); }
+  function roundUp(n, step) { return Math.ceil(n / step) * step; }
+  function materialListText(result, inputs) {
+    var q = result.qty, it = result.items, steelKg = roundUp(q.steelKg, 50), rd = (window.hccCalc && window.hccCalc.ratesDate) || "";
+    function cost(v) { var l = toLacCroreLabel(v); return l ? ", kharcha " + l.replace("≈ ", "≈ PKR ") : ""; }
+    var lines = [
+      "*Ghar ka material list*",
+      trimNum(String(inputs.plotSize)) + " " + unitLabel(inputs.plotUnit) + ", "
+        + (inputs.storeys === 1 ? "single storey" : inputs.storeys + " storey") + ", "
+        + intStr(result.totalArea) + " sq ft, " + cityLabel(inputs.city) + ", "
+        + labelForType(inputs.constructionType).toLowerCase() + " (" + inputs.quality + ")",
+      "",
+      "1. Cement: " + intStr(roundUp(q.cementBags, 5)) + " boriyan, 50 kg wali" + cost(it.cement),
+      "2. Sariya (steel): " + intStr(steelKg) + " kg, yani " + trimNum((steelKg / 1000).toFixed(2)) + " ton" + cost(it.steel),
+      "3. Eenten (bricks): " + intStr(roundUp(q.bricks, 500)) + cost(it.bricks),
+      "4. Ret (sand): " + intStr(roundUp(q.sandCft, 50)) + " cft",
+      "5. Bajri (crush): " + intStr(roundUp(q.crushCft, 50)) + " cft"
+    ];
+    if (inputs.constructionType !== "grey") lines.push("6. Tiles / farsh: takreeban " + intStr(roundUp(result.totalArea * 1.05, 10)) + " sq ft (5% wastage samait)");
+    lines.push("");
+    lines.push("Ret aur bajri ka kharcha: " + (toLacCroreLabel(it.sandCrush) || formatPKR(it.sandCrush)).replace("≈ ", "≈ PKR "));
+    lines.push("Ye andaza hai" + (rd ? " (rates " + rd + ")" : "") + ". Asal miqdaar naqshe aur design par depend karti hai.");
+    lines.push("Apna hisaab yahan lagayein: " + shareUrl(inputs));
+    return lines.join("\n");
+  }
+  function updateMaterialList(result, inputs) {
+    var pre = $("mat-list-text");
+    if (!pre) return;
+    var text = materialListText(result, inputs);
+    pre.textContent = text;
+    var wa = $("mat-wa-btn");
+    if (wa) wa.href = "https://wa.me/?text=" + encodeURIComponent(text);
+    var note = $("mat-note"); if (note) note.hidden = true;
+  }
+  if ($("mat-wa-btn")) {
+    $("mat-wa-btn").addEventListener("click", function () { track("material_list", { method: "whatsapp" }); });
+  }
+  if ($("mat-copy-btn")) {
+    $("mat-copy-btn").addEventListener("click", function () {
+      if (!lastResult || !lastInputs) return;
+      var text = materialListText(lastResult, lastInputs), note = $("mat-note");
+      function done(ok) {
+        if (!note) return;
+        note.textContent = ok ? "List copy ho gayi. Ab WhatsApp, SMS ya kahin bhi paste karein." : "Copy nahi ho saki. \"List dekhein\" khol kar khud select kar ke copy karein.";
+        note.hidden = false;
+        if (!ok) { var d = document.querySelector(".mat-preview"); if (d) d.open = true; }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      else done(false);
+      track("material_list", { method: "copy" });
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     v1.15.0 — contractor (thekedar) quote checker. Compares the quoted rate
+     per sq ft with this estimate for the same scope. Within ±15% is fair.
+  -------------------------------------------------------------------------- */
+  var qcScopeTouched = false, qcTracked = "";
+  function quoteBenchmark(result, inputs, scope) {
+    var r = result;
+    if ((scope === "complete" || scope === "complete-labour") && inputs.constructionType === "grey") {
+      var alt = {}; Object.keys(inputs).forEach(function (k) { alt[k] = inputs[k]; });
+      alt.constructionType = "complete";
+      r = computeEstimate(alt);
+    }
+    var area = r.totalArea;
+    if (!(area > 0)) return 0;
+    var basementLabour = r.basementCost * BASEMENT_LABOUR_SHARE;
+    if (scope === "grey") return r.greyStructureSubtotal / area;
+    if (scope === "grey-labour") return (r.items.structureLabour + basementLabour) / area;
+    if (scope === "complete") return (r.greyStructureSubtotal + r.finishingSubtotal) / area;
+    return (r.items.structureLabour + basementLabour + r.items.finishLabour) / area;
+  }
+  function updateQuoteCheck(result, inputs) {
+    var rateEl = $("qc-rate"), scopeEl = $("qc-scope"), out = $("qc-result");
+    if (!rateEl || !scopeEl || !out || !result) return;
+    if (!qcScopeTouched) scopeEl.value = inputs.constructionType === "grey" ? "grey" : "complete";
+    var quote = parseFloat(rateEl.value);
+    if (!(quote > 0)) { out.hidden = true; out.className = "qc-result"; return; }
+    var scope = scopeEl.value;
+    var est = quoteBenchmark(result, inputs, scope);
+    if (!(est > 0)) { out.hidden = true; return; }
+    var area = result.totalArea;
+    var diff = (quote - est) / est, pct = Math.round(Math.abs(diff) * 100);
+    var verdict, cls, advice;
+    if (diff < -0.15) {
+      verdict = "Sasta"; cls = "is-low";
+      advice = "Rate hamare andaze se " + pct + "% kam hai. Achi baat ho sakti hai, lekin likhwa lein ke cement aur sariye ka brand kaun sa hoga, eent kis class ki hogi, aur kaun sa kaam quote mein shamil nahi. Bohat kam rate par aksar halka material lagta hai ya baad mein \"extra\" maange jaate hain.";
+    } else if (diff > 0.15) {
+      verdict = "Mehnga"; cls = "is-high";
+      advice = "Rate hamare andaze se " + pct + "% zyada hai. Thekedar se item-wise quote maangein, 2 se 3 aur thekedaron se rate lein, aur dekhein ke koi extra kaam (boundary wall, naqsha, basement, premium material) to shamil nahi.";
+    } else {
+      verdict = "Munasib"; cls = "is-fair";
+      advice = "Rate hamare andaze se sirf " + pct + "% " + (diff < 0 ? "kam" : "zyada") + " hai, yani market ke hisaab se theek hai. Phir bhi likhit agreement mein material ka brand, payment ke marhalay aur kaam ki timeline zaroor likhwayein.";
+    }
+    var low = est * 0.85, high = est * 1.15;
+    var html = '<p class="qc-verdict"><span class="qc-badge">' + verdict + '</span> '
+      + formatPKR(quote) + " per sq ft vs. hamara andaza " + formatPKR(est) + " per sq ft</p>"
+      + "<p>" + advice + "</p>"
+      + '<ul class="qc-facts">'
+      + "<li>Munasib range: " + formatPKR(low) + " se " + formatPKR(high) + " per sq ft</li>"
+      + "<li>Thekedar ka kul (" + intStr(area) + " sq ft): " + formatPKR(quote * area) + (toLacCroreLabel(quote * area) ? " (" + toLacCroreLabel(quote * area) + ")" : "") + "</li>"
+      + "<li>Hamare andaze se kul: " + formatPKR(est * area) + (toLacCroreLabel(est * area) ? " (" + toLacCroreLabel(est * area) + ")" : "") + "</li>"
+      + "</ul>";
+    if (quote < est * 0.4 || quote > est * 3) html += '<p class="qc-warn">Ye farq bohat bara hai. Check karein ke upar sahi option chuna hai (material + labour ya sirf labour) aur covered area sahi hai.</p>';
+    html += '<p class="hint">Boundary wall aur naqsha (NOC) fee is muqable mein shamil nahi. Andaza upar wale shehar, quality aur rates par hai; inhein badalne se ye check bhi badal jata hai.</p>';
+    out.innerHTML = html;
+    out.className = "qc-result " + cls;
+    out.hidden = false;
+    var key = verdict + "|" + scope;
+    if (key !== qcTracked) { qcTracked = key; track("quote_check", { verdict: verdict.toLowerCase(), scope: scope }); }
+  }
+  if ($("qc-rate")) {
+    $("qc-rate").addEventListener("input", function () { if (lastResult) updateQuoteCheck(lastResult, lastInputs); });
+    $("qc-scope").addEventListener("change", function () { qcScopeTouched = true; if (lastResult) updateQuoteCheck(lastResult, lastInputs); });
+  }
+
   function setVal(el, v) { if (el && v !== null && v !== undefined && v !== "") el.value = v; }
   function setRadio(name, v) {
     var r = v ? form.querySelector('input[name="' + name + '"][value="' + String(v).replace(/[^a-z-]/g, "") + '"]') : null;

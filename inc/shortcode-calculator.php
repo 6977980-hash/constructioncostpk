@@ -803,6 +803,41 @@ function house_cost_calculator_shortcode( $atts ) {
 				</table>
 			</div>
 
+			<?php /* v1.15.0 — material list to send to a thekedar or dealer, and the contractor quote checker. */ ?>
+			<div class="tool-box mat-list">
+				<h3 id="mat-heading">Material ki list (thekedar / dealer ke liye)</h3>
+				<p class="hint">Upar wali miqdaar ek saaf list mein: cement ki boriyan, sariya, eenten, ret aur bajri. WhatsApp par bhejein ya copy kar ke kahin bhi paste karein.</p>
+				<details class="mat-preview"><summary>List dekhein</summary><pre id="mat-list-text"></pre></details>
+				<div class="result-actions">
+					<?php if ( 'embed' !== $atts['variant'] ) : ?>
+					<a class="btn btn-whatsapp" id="mat-wa-btn" href="https://wa.me/" target="_blank" rel="noopener">Material list WhatsApp karein</a>
+					<?php endif; ?>
+					<button type="button" class="btn btn-secondary" id="mat-copy-btn">List copy karein</button>
+				</div>
+				<p class="hint share-note" id="mat-note" role="status" hidden></p>
+			</div>
+
+			<div class="tool-box quote-check">
+				<h3 id="qc-heading">Thekedar ka quote check karein</h3>
+				<p class="hint">Thekedar ne per sq ft kitna rate bataya? Rate daalein aur dekhein ke ye upar wale ghar ke hisaab se sasta hai, munasib hai ya mehnga.</p>
+				<div class="grid qc-grid">
+					<div class="field">
+						<label for="qc-rate">Thekedar ka rate (PKR per sq ft)</label>
+						<input type="number" id="qc-rate" inputmode="numeric" min="0" max="100000" step="10" placeholder="e.g. 2500">
+					</div>
+					<div class="field">
+						<label for="qc-scope">Quote mein kya shamil hai?</label>
+						<select id="qc-scope">
+							<option value="grey">Grey: material + labour</option>
+							<option value="grey-labour">Grey: sirf labour</option>
+							<option value="complete">Complete: material + labour</option>
+							<option value="complete-labour">Complete: sirf labour</option>
+						</select>
+					</div>
+				</div>
+				<div class="qc-result" id="qc-result" role="status" aria-live="polite" hidden></div>
+			</div>
+
 			<div class="disclaimer">
 				<strong>Please note:</strong> These figures are planning-stage estimates based on typical <?php echo esc_html( hcc_year() ); ?> Pakistani market rates and standard material-quantity assumptions, all of which you can edit above. Actual construction cost can vary significantly by exact location, current market rates, site conditions, structural design, contractor and material brand. Always get a written quotation from a licensed contractor or structural engineer before finalizing your budget.
 			</div>

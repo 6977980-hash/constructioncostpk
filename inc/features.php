@@ -208,5 +208,6 @@ function hcc_calc_js_config() {
 		'brand' => HCC_BRAND,
 		'site' => home_url( '/' ),
 		'rates' => hcc_default_calc_rates(),
+		'ratesDate' => hcc_rates_date_human(),
 	);
 }
