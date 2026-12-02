@@ -94,6 +94,10 @@
   // are only a fallback for a page that forgot to print window.hccCalc.
   var DEFAULT_RATES = (window.hccCalc && window.hccCalc.rates) || { cement: 1600, steel: 275, bricksPer1000: 20000, sand: 90, crush: 130, approvalPerMarla: 18000 };
 
+  // v1.16.0: cement price per bag in each city (PBS weekly city prices).
+  var CITY_CEMENT = (window.hccCalc && window.hccCalc.cityCement) || {};
+  var CITY_CEMENT_SRC = (window.hccCalc && window.hccCalc.cityCementSrc) || {};
+
   // Upper limits for the form — anything above is almost certainly a typo.
   var LIMITS = { plotSqft: 200000, coveredArea: 200000, basementArea: 100000, wallLength: 5000, rooms: 30,
     cement: 20000, steel: 2000, bricksPer1000: 200000, sand: 2000, crush: 2000, approvalPerMarla: 2000000 };
@@ -183,7 +187,13 @@
     });
     // v1.9.0: the city material factor only adjusts rates still at their
     // default. A rate the visitor typed is their own local quote.
-    function mrate(k) { return Math.abs(rates[k] - DEFAULT_RATES[k]) < 0.0001 ? rates[k] * matCityFactor : rates[k]; }
+    // v1.16.0: cement left at the default uses the city's own PBS price.
+    var cityCement = CITY_CEMENT[inputs.city] > 0 ? CITY_CEMENT[inputs.city] : 0;
+    function mrate(k) {
+      if (Math.abs(rates[k] - DEFAULT_RATES[k]) >= 0.0001) return rates[k];
+      if (k === "cement" && cityCement) return cityCement;
+      return rates[k] * matCityFactor;
+    }
 
     // v1.9.0: storey factor is part of the quantity, so quantity × rate = line cost.
     var qf = coveredArea * q.qtyFactor * dc.qtyBump * storeyFactor;
@@ -409,6 +419,29 @@
   }
   if ($("city")) $("city").addEventListener("change", updateQuickAnswer);
   updateQuickAnswer();
+
+  /* --------------------------------------------------------------------------
+     v1.16.0 — the chosen city's own rates under the City field: cement per
+     bag (PBS city price) and labour-only rates for the selected quality.
+  -------------------------------------------------------------------------- */
+  function updateCityRatesNote() {
+    var note = $("city-rates-note"), cityEl = $("city");
+    if (!note || !cityEl) return;
+    var c = cityEl.value, qEl = document.querySelector('input[name="quality"]:checked');
+    var qk = qEl && QUALITY[qEl.value] ? qEl.value : "standard", q = QUALITY[qk];
+    var f = CITY_FACTORS[c] != null ? CITY_FACTORS[c] : CITY_FACTORS.other;
+    var cem = CITY_CEMENT[c] > 0 ? CITY_CEMENT[c] : DEFAULT_RATES.cement;
+    var strong = document.createElement("strong");
+    strong.textContent = cityLabel(c) + " rates:";
+    note.textContent = "";
+    note.appendChild(strong);
+    note.appendChild(document.createTextNode(" cement PKR " + intStr(cem) + "/bag · grey structure labour PKR "
+      + intStr(q.greyLabour * f) + "/sq ft · finishing labour PKR " + intStr(q.finishRate * q.finishLabourShare * f)
+      + "/sq ft (" + q.label.toLowerCase() + " quality)"));
+    note.title = CITY_CEMENT_SRC[c] ? "Cement: " + CITY_CEMENT_SRC[c] : "";
+  }
+  if ($("city")) $("city").addEventListener("change", updateCityRatesNote);
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="quality"]'), function (r) { r.addEventListener("change", updateCityRatesNote); });
 
   /* --------------------------------------------------------------------------
      Read + validate inputs
@@ -836,6 +869,7 @@
     var rateIds = { cement: "rate-cement", steel: "rate-steel", bricksPer1000: "rate-bricks", sand: "rate-sand", crush: "rate-crush", approvalPerMarla: "rate-approval" };
     Object.keys(SHARE_RATE_KEYS).forEach(function (k) { if (p.has(SHARE_RATE_KEYS[k])) setVal($(rateIds[k]), p.get(SHARE_RATE_KEYS[k])); });
     updateQuickAnswer();
+    updateCityRatesNote();
     if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit", { cancelable: true }));
     track("shared_estimate_opened", {});
   }

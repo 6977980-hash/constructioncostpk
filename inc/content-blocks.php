@@ -75,7 +75,7 @@ function hcc_sc_city_rates( $atts ) {
 	$labels = hcc_city_labels();
 	$label = isset( $labels[ $a['city'] ] ) ? $labels[ $a['city'] ] : 'Lahore';
 	return hcc_table( array( 'Construction type (' . esc_html( $label ) . ')', 'Cost per sq ft (' . esc_html( hcc_year() ) . ')' ), hcc_city_rate_rows( $a['city'] ) )
-		. '<p class="hint">1,000 sq ft single storey, typical design, calculator default material rates (' . esc_html( hcc_rates_date_human() ) . ').</p>';
+		. '<p class="hint">1,000 sq ft single storey, typical design, calculator default material rates with ' . esc_html( $label ) . '\'s own cement price (' . esc_html( hcc_rates_date_human() ) . ').</p>';
 }
 add_shortcode( 'hcc_city_rates', 'hcc_sc_city_rates' );
 
@@ -92,6 +92,7 @@ function hcc_city_plot_defs( $city ) {
 			array( '25×50 ft (1,250 sq ft)', 1250, 2 ), array( '30×60 ft (1,800 sq ft)', 1800, 2 ), array( '35×70 ft (2,450 sq ft)', 2450, 2 ), array( '50×90 ft (4,500 sq ft)', 4500, 2 ),
 		),
 	);
+	$defs = array_merge( $defs, hcc_v116_city_plot_defs() );
 	return isset( $defs[ $city ] ) ? $defs[ $city ] : $defs['lahore'];
 }
 function hcc_sc_city_plots( $atts ) {
@@ -109,7 +110,8 @@ add_shortcode( 'hcc_city_plots', 'hcc_sc_city_plots' );
 /** All-city comparison table (city hub + cost index). */
 function hcc_all_cities_rows() {
 	$rows = array();
-	$pages = array( 'lahore' => 'construction-cost-lahore', 'karachi' => 'construction-cost-karachi', 'islamabad' => 'construction-cost-islamabad' );
+	$pages = array();
+	foreach ( hcc_city_page_cities() as $c ) $pages[ $c ] = hcc_city_page_slug( $c );
 	foreach ( hcc_city_labels() as $k => $label ) {
 		$name = isset( $pages[ $k ] ) && hcc_page_exists( $pages[ $k ] ) ? '<a href="' . esc_url( hcc_page_url( $pages[ $k ] ) ) . '">' . esc_html( $label ) . '</a>' : esc_html( $label );
 		$rows[ $k ] = array(
@@ -381,7 +383,7 @@ function hcc_headline_figures() {
 	$f['double-storey-house-construction-cost'] = '≈ ' . hcc_format_pkr( hcc_estimate( 1125, 2 )['costPerSqft'] ) . ' / sq ft complete';
 	$f['120-sq-yard-house-construction-cost-karachi'] = '≈ PKR ' . hcc_lakh_crore( hcc_estimate( 1080, 2, 'complete', 'standard', 'karachi' )['grandTotal'] ) . ' ground + 1';
 	$f['lanter-roof-slab-cost-pakistan'] = '≈ ' . hcc_format_pkr( hcc_lanter_qty( 1000 )['per_sqft'] ) . ' / sq ft material';
-	foreach ( array( 'lahore', 'karachi', 'islamabad' ) as $c ) {
+	foreach ( hcc_city_page_cities() as $c ) {
 		$f[ 'construction-cost-' . $c ] = '≈ ' . hcc_format_pkr( hcc_rate_per_sqft( 'complete', $c ) ) . ' / sq ft';
 	}
 	$r = hcc_default_calc_rates();
@@ -534,6 +536,7 @@ function hcc_city_faq_items( $city ) {
 		'karachi' => 'Most of Karachi falls under the Sindh Building Control Authority (SBCA), which approves building plans under the Karachi Building & Town Planning Regulations. Cantonment areas — including DHA Karachi, which falls under Clifton Cantonment Board — and some housing schemes follow their own approval process.',
 		'islamabad' => 'In CDA sectors, building plans are approved by the Capital Development Authority\'s building control section. Private housing societies in the capital territory, such as DHA and Bahria Town, approve plans through their own offices under rules that must follow the CDA framework.',
 	);
+	foreach ( hcc_v116_city_facts() as $k => $f ) $authority[ $k ] = $f['faq_authority'];
 	if ( isset( $authority[ $city ] ) ) {
 		$items[] = array( 'q' => 'Who approves house maps in ' . $L . '?', 'a' => $authority[ $city ] . ' Fees change — always get the current schedule from the relevant authority before budgeting.' );
 	}
@@ -614,6 +617,7 @@ function hcc_sc_methodology() {
 	$rows = array();
 	foreach ( $labels as $k => $l ) $rows[] = array( esc_html( $l ), number_format( $cf[ $k ], 2 ) );
 	$out .= hcc_table( array( 'City', 'Labour & finishing factor (Lahore = 1.00)' ), $rows );
+	$out .= '<h2>Cement price by city</h2>' . hcc_sc_city_labour_table();
 	$out .= '<h2>Default material rates</h2>' . hcc_material_rates_table();
 	return $out;
 }
@@ -636,9 +640,10 @@ function hcc_cost_index_snapshot() {
 	$hist = get_option( 'hcc_cost_index_history', array() );
 	if ( ! is_array( $hist ) ) $hist = array();
 	$cur = isset( $hist[ $month ] ) ? $hist[ $month ] : null;
-	$stale = $cur && ( ( isset( $cur['method'] ) ? (int) $cur['method'] : 1 ) !== HCC_ENGINE_VERSION || $cur['rates'] != hcc_default_calc_rates() || $cur['rates_date'] !== hcc_rates_date() );
+	$city_cement = array_map( function ( $c ) { return (float) $c['rate']; }, hcc_city_cement_rates() );
+	$stale = $cur && ( ( isset( $cur['method'] ) ? (int) $cur['method'] : 1 ) !== HCC_ENGINE_VERSION || $cur['rates'] != hcc_default_calc_rates() || $cur['rates_date'] !== hcc_rates_date() || ( isset( $cur['city_cement'] ) ? $cur['city_cement'] : array() ) != $city_cement );
 	if ( ! $cur || $stale ) {
-		$snap = array( 'rates_date' => hcc_rates_date(), 'rates' => hcc_default_calc_rates(), 'method' => HCC_ENGINE_VERSION, 'cities' => array() );
+		$snap = array( 'rates_date' => hcc_rates_date(), 'rates' => hcc_default_calc_rates(), 'method' => HCC_ENGINE_VERSION, 'city_cement' => $city_cement, 'cities' => array() );
 		foreach ( array_keys( hcc_city_labels() ) as $c ) {
 			$snap['cities'][ $c ] = array( 'grey' => round( hcc_rate_per_sqft( 'grey', $c ) ), 'complete' => round( hcc_rate_per_sqft( 'complete', $c ) ) );
 		}

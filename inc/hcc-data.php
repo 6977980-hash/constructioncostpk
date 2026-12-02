@@ -153,6 +153,12 @@ function hcc_page_registry() {
 		'construction-cost-karachi' => array( 'cluster' => 'city', 'type' => 'calculator', 'label' => 'Construction Cost in Karachi', 'card' => '80 / 120 / 240 / 400 sq yd plots, SBCA approvals' ),
 		'120-sq-yard-house-construction-cost-karachi' => array( 'cluster' => 'city', 'type' => 'calculator', 'label' => '120 Sq Yard House Cost (Karachi)', 'card' => '1,080 sq ft plot — ground + 1 budget' ),
 		'construction-cost-islamabad' => array( 'cluster' => 'city', 'type' => 'calculator', 'label' => 'Construction Cost in Islamabad', 'card' => 'CDA sector plot sizes & per sq ft rates' ),
+		'construction-cost-rawalpindi' => array( 'cluster' => 'city', 'type' => 'calculator', 'label' => 'Construction Cost in Rawalpindi', 'card' => 'RDA, cantonment, DHA & Bahria — Pindi per sq ft rates' ),
+		'construction-cost-faisalabad' => array( 'cluster' => 'city', 'type' => 'calculator', 'label' => 'Construction Cost in Faisalabad', 'card' => 'FDA approvals, 5 to 10 Marla & 1 Kanal costs' ),
+		'construction-cost-multan' => array( 'cluster' => 'city', 'type' => 'calculator', 'label' => 'Construction Cost in Multan', 'card' => 'MDA, DHA Multan & cantonment — per sq ft rates' ),
+		'construction-cost-peshawar' => array( 'cluster' => 'city', 'type' => 'calculator', 'label' => 'Construction Cost in Peshawar', 'card' => 'PDA, Hayatabad & DHA Peshawar — per sq ft rates' ),
+		'construction-cost-gujranwala' => array( 'cluster' => 'city', 'type' => 'calculator', 'label' => 'Construction Cost in Gujranwala', 'card' => 'GDA & DHA Gujranwala — per sq ft rates' ),
+		'construction-cost-sargodha' => array( 'cluster' => 'city', 'type' => 'calculator', 'label' => 'Construction Cost in Sargodha', 'card' => '5 & 10 Marla costs, cantonment and city approvals' ),
 		'construction-material-rates' => array( 'cluster' => 'material', 'type' => 'hub', 'label' => 'Construction Material Rates', 'card' => 'Cement, steel, bricks, sand & crush rates' ),
 		'cement-rate-today-pakistan' => array( 'cluster' => 'material', 'type' => 'guide', 'label' => 'Cement Rate in Pakistan', 'card' => 'Bag price, bags per house & price impact' ),
 		'steel-saria-rate-today' => array( 'cluster' => 'material', 'type' => 'guide', 'label' => 'Steel (Saria) Rate', 'card' => 'Per kg / per ton, grades, sutar sizes' ),
@@ -210,7 +216,7 @@ function hcc_seo_meta_map() {
 	$g = hcc_rate_per_sqft( 'grey' );
 	$y = hcc_year();
 	$e5c = hcc_estimate( 1125, 1 ); $e5g = hcc_estimate( 1125, 1, 'grey' );
-	return array(
+	$map = array(
 		'home' => array(
 			'title' => 'House Construction Cost Calculator Pakistan ' . $y . ' – Free, Per Sq Ft',
 			'desc'  => 'A complete house in Pakistan costs about PKR ' . number_format( round( $l ) ) . '/sq ft, grey structure PKR ' . number_format( round( $g ) ) . '/sq ft (' . $y . ', Lahore). Free calculator for your city + PDF.',
@@ -332,4 +338,5 @@ function hcc_seo_meta_map() {
 			'desc'  => 'Add the free ConstructionCostPK house construction cost calculator to your blog or real estate website with one line of iframe code. No sign-up, no fees.',
 		),
 	);
+	return hcc_v116_seo_meta( $map );
 }
