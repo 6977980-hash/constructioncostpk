@@ -54,8 +54,8 @@ function hcc_roman_urdu_answer( $key ) {
 	if ( isset( $sizes[ $variant ] ) && $variant !== $key ) {
 		list( $label, $plot, $st ) = $sizes[ $variant ];
 		$c = hcc_estimate( $plot, $st ); $g = hcc_estimate( $plot, $st, 'grey' );
-		$cem100 = $g['qty']['cementBags'] * 100;
-		$steel10 = $g['qty']['steelKg'] * 10;
+		$cem100 = round( $g['qty']['cementBags'] ) * 100;
+		$steel10 = round( $g['qty']['steelKg'] ) * 10;
 		return array(
 			'lead' => $label . ' ka ' . ( 1 === $st ? 'single storey' : 'double storey' ) . ' ghar ' . $y . ' mein taqreeban ' . hcc_ru_lakh( $c['grandTotal'] ) . ' mein mukammal banta hai, aur sirf grey structure taqreeban ' . hcc_ru_lakh( $g['grandTotal'] ) . ' mein (Lahore rates, standard quality).',
 			'items' => array(
@@ -77,7 +77,14 @@ function hcc_roman_urdu_answer( $key ) {
 			$L . ' mein cement ki bori taqreeban ' . hcc_ru_pkr( hcc_city_cement_rate( $city ) ) . ' ki hai (PBS ki haftawar shehar-war qeemat ke mutabiq).',
 			'5 marla single storey mukammal ghar: ' . hcc_ru_lakh( hcc_estimate( 1125, 1, 'complete', 'standard', $city )['grandTotal'] ) . '; 10 marla double storey: ' . hcc_ru_lakh( hcc_estimate( 2250, 2, 'complete', 'standard', $city )['grandTotal'] ) . '.',
 		);
-		if ( 'lahore' !== $city ) $items[] = $L . ' mein ghar banana Lahore se taqreeban ' . round( abs( $diff ) ) . '% ' . ( $diff >= 0 ? 'sasta' : 'mehnga' ) . ' parta hai, zyada tar labour ke rate ke farq ki wajah se.';
+		if ( 'lahore' !== $city ) {
+			// v1.16.1: name the bigger cause of the gap (cement price or labour), not always labour.
+			$gap = hcc_rate_per_sqft( 'complete', 'lahore' ) - hcc_rate_per_sqft( 'complete', $city );
+			$bags = hcc_estimate( 0, 1, 'grey', 'standard', $city, 1000 )['qty']['cementBags'] / 1000;
+			$cem_gap = ( hcc_city_cement_rate( 'lahore' ) - hcc_city_cement_rate( $city ) ) * $bags;
+			$why = ( $gap * $cem_gap > 0 && abs( $cem_gap ) > abs( $gap ) / 2 ) ? 'zyada tar cement ki ' . ( $cem_gap > 0 ? 'sasti' : 'mehngi' ) . ' bori ki wajah se' : 'zyada tar labour ke rate ke farq ki wajah se';
+			$items[] = $L . ' mein ghar banana Lahore se taqreeban ' . round( abs( $diff ) ) . '% ' . ( $diff >= 0 ? 'sasta' : 'mehnga' ) . ' parta hai, ' . $why . '.';
+		}
 		$items[] = $calc_line;
 		return array(
 			'lead' => $L . ' mein ' . $y . ' mein ghar banane ka rate: mukammal ghar taqreeban ' . hcc_ru_pkr( hcc_rate_per_sqft( 'complete', $city ) ) . ' per sq ft aur grey structure taqreeban ' . hcc_ru_pkr( hcc_rate_per_sqft( 'grey', $city ) ) . ' per sq ft (standard quality).',
@@ -111,7 +118,7 @@ function hcc_roman_urdu_answer( $key ) {
 		case 'double-storey-house-construction-cost':
 			$s5 = hcc_estimate( 1125, 1 ); $d5 = hcc_estimate( 1125, 2 ); $s10 = hcc_estimate( 2250, 1 ); $d10 = hcc_estimate( 2250, 2 );
 			return array(
-				'lead' => 'Double storey ghar ka kharcha single storey se taqreeban dugna hota hai, kyun ke covered area dugna ho jata hai; per sq ft rate sirf thora (taqreeban 3%) zyada hota hai.',
+				'lead' => 'Double storey ghar ka kharcha single storey se taqreeban dugna hota hai, kyun ke covered area dugna ho jata hai; grey structure ka per sq ft rate taqreeban 3% aur mukammal ghar ka sirf taqreeban ' . hcc_storey_complete_premium() . '% zyada hota hai.',
 				'items' => array(
 					'5 marla: single storey ' . hcc_ru_lakh( $s5['grandTotal'] ) . ', double storey ' . hcc_ru_lakh( $d5['grandTotal'] ) . '.',
 					'10 marla: single storey ' . hcc_ru_lakh( $s10['grandTotal'] ) . ', double storey ' . hcc_ru_lakh( $d10['grandTotal'] ) . '.',
@@ -148,7 +155,7 @@ function hcc_roman_urdu_answer( $key ) {
 			$bags5 = hcc_estimate( 1125, 1, 'grey' )['qty']['cementBags'];
 			$items = array(
 				'Shehar-war cement ki bori: ' . implode( ', ', $parts ) . ' (PBS haftawar qeemat).',
-				'5 marla single storey ghar mein taqreeban ' . number_format( round( $bags5 ) ) . ' bori cement lagti hai; bori PKR 100 mehngi ho to kharcha ' . hcc_ru_pkr( $bags5 * 100 ) . ' barhta hai.',
+				'5 marla single storey ghar mein taqreeban ' . number_format( round( $bags5 ) ) . ' bori cement lagti hai; bori PKR 100 mehngi ho to kharcha ' . hcc_ru_pkr( round( $bags5 ) * 100 ) . ' barhta hai.',
 			);
 			if ( 'construction-material-rates' === $key ) {
 				array_unshift( $items, 'Sariya ' . hcc_ru_pkr( $r['steel'] ) . ' per kg, eenten ' . hcc_ru_pkr( $r['bricksPer1000'] ) . ' per hazar, ret ' . hcc_ru_pkr( $r['sand'] ) . ' aur bajri ' . hcc_ru_pkr( $r['crush'] ) . ' per cft.' );

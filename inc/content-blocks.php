@@ -49,9 +49,22 @@ function hcc_material_rates_table() {
 		$rows[] = array( esc_html( $row[0] ), '<strong>' . esc_html( $row[1] ) . '</strong>', $date, $src_html );
 	}
 	return hcc_table( array( 'Material', 'Rate used', 'Rate date', 'Source' ), $rows )
-		. '<p class="hint">These are the default rates the calculator uses (editable in its "Advanced" panel). Market prices change weekly — always get a fresh quotation before buying. See <a href="' . esc_url( home_url( '/construction-material-rates/' ) ) . '">construction material rates</a> for notes on each material.</p>';
+		. '<p class="hint">These are the default rates the calculator uses (editable in its "Advanced" panel). ' . hcc_cement_city_hint() . ' Market prices change weekly — always get a fresh quotation before buying. See <a href="' . esc_url( home_url( '/construction-material-rates/' ) ) . '">construction material rates</a> for notes on each material.</p>';
 }
 add_shortcode( 'hcc_material_rates', 'hcc_material_rates_table' );
+
+/** v1.16.1: how much dearer per sq ft a complete double storey is than single storey (5 Marla, Lahore), in whole %. */
+function hcc_storey_complete_premium() {
+	$s = hcc_estimate( 1125, 1 ); $d = hcc_estimate( 1125, 2 );
+	return max( 1, (int) round( ( $d['costPerSqft'] / $s['costPerSqft'] - 1 ) * 100 ) );
+}
+/** v1.16.1: the cement row is the national average; say that a chosen city uses its own price (e.g. Lahore 1,643). */
+function hcc_cement_city_hint() {
+	$nat = hcc_default_calc_rates()['cement'];
+	$lah = hcc_city_cement_rate( 'lahore' );
+	$by_city = hcc_page_exists( 'construction-cost-by-city' ) ? ' (see <a href="' . esc_url( hcc_page_url( 'construction-cost-by-city' ) ) . '">cement price by city</a>)' : '';
+	return 'The cement rate of PKR ' . esc_html( number_format( $nat ) ) . ' is the national average: when you pick a city, the calculator uses that city\'s own cement price instead, so Lahore figures on this site use PKR ' . esc_html( number_format( $lah ) ) . ' per bag' . $by_city . '.';
+}
 
 /* --------------------------------------------------------------------------
  * City tables.
@@ -129,7 +142,7 @@ function hcc_sc_city_table() {
 		$rows[] = array( $r['name'], hcc_pkr( $r['grey'] ), hcc_pkr( $r['complete'] ), hcc_pkr( $r['5m'] ) );
 	}
 	return hcc_table( array( 'City', 'Grey structure / sq ft', 'Complete house / sq ft', '5 Marla complete (' . number_format( hcc_suggest_covered_area( 1125, 1 ) ) . ' sq ft)' ), $rows )
-		. '<p class="hint">Standard quality, typical design. Rates last updated ' . esc_html( hcc_rates_date_human() ) . '. City differences come mainly from local labour rates and transport; see the <a href="' . esc_url( home_url( '/methodology/' ) ) . '">methodology</a>.</p>';
+		. '<p class="hint">Standard quality, typical design. Rates last updated ' . esc_html( hcc_rates_date_human() ) . '. City differences come from local labour rates and each city\'s own cement price; see the <a href="' . esc_url( home_url( '/methodology/' ) ) . '">methodology</a>.</p>';
 }
 add_shortcode( 'hcc_city_table', 'hcc_sc_city_table' );
 
@@ -157,7 +170,7 @@ function hcc_sc_plot_tables( $atts ) {
 		if ( count( $rows ) > 1 ) {
 			// v1.13.2: readers expect a second floor to be cheaper per sq ft; say why it is not.
 			$more = hcc_page_exists( 'double-storey-house-construction-cost' ) ? ' <a href="' . esc_url( hcc_page_url( 'double-storey-house-construction-cost' ) ) . '">Double storey cost guide</a>.' : '';
-			$note = '<p class="hint">Each extra storey costs about 3% more per sq ft: bigger columns and footings, more steel, a staircase, scaffolding and carrying material up. What you save is land and plot cost, not construction per sq ft.' . $more . '</p>';
+			$note = '<p class="hint">Each extra storey makes the grey structure about 3% dearer per sq ft: bigger columns and footings, more steel, a staircase, scaffolding and carrying material up. Finishing costs the same on every floor, so a complete house comes out only about ' . hcc_storey_complete_premium() . '% dearer per sq ft. What you save is land and plot cost, not construction per sq ft.' . $more . '</p>';
 		}
 		return hcc_table( array( 'Option', 'Covered area', 'Grey structure', 'Complete (standard)' ), $rows ) . $note;
 	}
@@ -345,7 +358,7 @@ function hcc_sc_market_prices( $atts ) {
 		if ( count( $p ) < 2 || '' === $p[0] ) continue;
 		$rows[] = array( esc_html( $p[0] ), esc_html( $p[1] ), isset( $p[2] ) ? esc_html( $p[2] ) : '', isset( $p[3] ) ? esc_html( $p[3] ) : '' );
 	}
-	return hcc_table( array( 'Brand / grade', 'Price', 'Source', 'Date' ), $rows );
+	return hcc_table( array( 'cement' === $a['material'] ? 'City / brand' : 'Brand / grade', 'Price', 'Source', 'Date' ), $rows );
 }
 add_shortcode( 'hcc_market_prices', 'hcc_sc_market_prices' );
 
