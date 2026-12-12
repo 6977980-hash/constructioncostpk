@@ -43,10 +43,15 @@ function hcc_material_rates_rows() {
 function hcc_material_rates_table() {
 	$rows = array();
 	$date = esc_html( hcc_rates_date_human() );
+	// v1.18.0: the cement and steel rows link to their own rate pages.
+	$guides = array( 'cement' => 'cement-rate-today-pakistan', 'steel' => 'steel-saria-rate-today' );
 	foreach ( hcc_material_rates_rows() as $k => $row ) {
 		$src = hcc_opt( 'source_' . $k );
 		$src_html = $src ? wp_kses( $src, array( 'a' => array( 'href' => array(), 'rel' => array(), 'target' => array() ) ) ) : 'ConstructionCostPK planning rate — confirm with your local supplier';
-		$rows[] = array( esc_html( $row[0] ), '<strong>' . esc_html( $row[1] ) . '</strong>', $date, $src_html );
+		$label = esc_html( $row[0] );
+		$guide = isset( $guides[ $k ] ) ? $guides[ $k ] : '';
+		if ( $guide && hcc_page_exists( $guide ) && hcc_page_key() !== $guide ) $label = '<a href="' . esc_url( hcc_page_url( $guide ) ) . '">' . $label . '</a>';
+		$rows[] = array( $label, '<strong>' . esc_html( $row[1] ) . '</strong>', $date, $src_html );
 	}
 	return hcc_table( array( 'Material', 'Rate used', 'Rate date', 'Source' ), $rows )
 		. '<p class="hint">These are the default rates the calculator uses (editable in its "Advanced" panel). ' . hcc_cement_city_hint() . ' Market prices change weekly — always get a fresh quotation before buying. See <a href="' . esc_url( home_url( '/construction-material-rates/' ) ) . '">construction material rates</a> for notes on each material.</p>';

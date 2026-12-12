@@ -375,3 +375,25 @@ add_filter( 'pre_get_document_title', function ( $t ) {
 add_filter( 'redirect_canonical', function ( $redirect, $requested ) {
 	return preg_match( '#/(llms|ads)\.txt/?$#', (string) wp_parse_url( $requested, PHP_URL_PATH ) ) ? false : $redirect;
 }, 10, 2 );
+
+/* ---------- v1.18.0 — sitemap <lastmod> follows the rates date ----------
+ * Theme pages print live figures (rates, titles with the month), so their
+ * content changes whenever the owner reviews rates in the Customizer, but
+ * the post itself is not re-saved and Rank Math kept showing 15 Oct 2026.
+ * Use the later of the post's own modified date and the rates date. */
+add_filter( 'rank_math/sitemap/entry', function ( $url, $type, $object ) {
+	if ( 'post' !== $type || ! is_array( $url ) || ! ( $object instanceof WP_Post ) || 'page' !== $object->post_type ) return $url;
+	$key = hcc_page_key( $object );
+	if ( ! $key || in_array( $key, array( 'about-us', 'contact-us', 'privacy-policy', 'disclaimer' ), true ) ) return $url;
+	$rates = strtotime( hcc_rates_date() . ' 12:00:00 UTC' );
+	$own   = isset( $url['mod'] ) ? strtotime( (string) $url['mod'] ) : 0;
+	if ( $rates && $rates > (int) $own && $rates <= time() ) $url['mod'] = gmdate( 'Y-m-d H:i:s', $rates );
+	return $url;
+}, 10, 3 );
+
+/** Rank Math caches sitemaps: rebuild them after the Customizer saves new rates. */
+add_action( 'customize_save_after', function () {
+	if ( class_exists( '\RankMath\Sitemap\Cache' ) && method_exists( '\RankMath\Sitemap\Cache', 'invalidate_storage' ) ) {
+		\RankMath\Sitemap\Cache::invalidate_storage();
+	}
+} );

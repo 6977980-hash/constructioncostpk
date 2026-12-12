@@ -226,11 +226,11 @@ function hcc_seo_meta_map() {
 			'desc'  => 'Grey structure costs about PKR ' . number_format( round( $g ) ) . ' per sq ft in Lahore (' . $y . ') — PKR ' . hcc_lakh_crore( $e5g['grandTotal'] ) . ' for a 5 Marla house. Free calculator with materials & PDF.',
 		),
 		'5-marla-house-construction-cost' => array(
-			'title' => '5 Marla House Construction Cost ' . $y . ': ~PKR ' . hcc_title_amount( hcc_estimate( 1125, 1 )['grandTotal'] ) . ' (Calculator)',
+			'title' => '5 Marla House Construction Cost ' . $y . ': ~PKR ' . hcc_title_amount( hcc_estimate( 1125, 1 )['grandTotal'] ) . ' Single Storey',
 			'desc'  => '5 Marla (1,125 sq ft) house in ' . $y . ': PKR ' . hcc_lakh_crore( hcc_estimate( 1125, 1 )['grandTotal'] ) . ' single storey, PKR ' . hcc_lakh_crore( hcc_estimate( 1125, 2 )['grandTotal'] ) . ' double, grey structure from PKR ' . hcc_lakh_crore( hcc_estimate( 1125, 1, 'grey' )['grandTotal'] ) . '. Lahore rates + calculator.',
 		),
 		'7-marla-house-construction-cost' => array(
-			'title' => '7 Marla House Construction Cost ' . $y . ': ~PKR ' . hcc_title_amount( hcc_estimate( 1575, 1 )['grandTotal'] ) . ' (Calculator)',
+			'title' => '7 Marla House Construction Cost ' . $y . ': ~PKR ' . hcc_title_amount( hcc_estimate( 1575, 1 )['grandTotal'] ) . ' Single Storey',
 			'desc'  => '7 Marla = 1,575 sq ft (175 sq yd). A single storey house costs about PKR ' . hcc_lakh_crore( hcc_estimate( 1575, 1 )['grandTotal'] ) . ', double storey PKR ' . hcc_lakh_crore( hcc_estimate( 1575, 2 )['grandTotal'] ) . ', grey structure PKR ' . hcc_lakh_crore( hcc_estimate( 1575, 1, 'grey' )['grandTotal'] ) . ' (' . $y . ', Lahore).',
 		),
 		'10-marla-house-construction-cost' => array(
@@ -250,7 +250,7 @@ function hcc_seo_meta_map() {
 			'desc'  => 'Every ConstructionCostPK guide in one place: 3 Marla to 2 Kanal house costs, double storey, grey structure, lanter, city rates and material prices (' . $y . ').',
 		),
 		'6-marla-house-construction-cost' => array(
-			'title' => '6 Marla House Cost ' . $y . ': PKR ' . hcc_title_amount( hcc_estimate( 1350, 1 )['grandTotal'] ) . ' Single, ' . hcc_title_amount( hcc_estimate( 1350, 2 )['grandTotal'] ) . ' Double',
+			'title' => '6 Marla House Cost ' . $y . ': PKR ' . hcc_title_amount( hcc_estimate( 1350, 1 )['grandTotal'] ) . ' Single Storey, ' . hcc_title_amount( hcc_estimate( 1350, 2 )['grandTotal'] ) . ' Double',
 			'desc'  => '6 Marla (1,350 sq ft) house in ' . $y . ': about PKR ' . hcc_lakh_crore( hcc_estimate( 1350, 1 )['grandTotal'] ) . ' single storey or ' . hcc_lakh_crore( hcc_estimate( 1350, 2 )['grandTotal'] ) . ' double, grey structure from PKR ' . hcc_lakh_crore( hcc_estimate( 1350, 1, 'grey' )['grandTotal'] ) . '. Lahore rates + calculator.',
 		),
 		'8-marla-house-construction-cost' => array(
@@ -270,7 +270,7 @@ function hcc_seo_meta_map() {
 			'desc'  => '120 gaz (1,080 sq ft) ground + 1 house in Karachi costs about PKR ' . hcc_lakh_crore( hcc_estimate( 1080, 2, 'complete', 'standard', 'karachi' )['grandTotal'] ) . ' complete, PKR ' . hcc_lakh_crore( hcc_estimate( 1080, 2, 'grey', 'standard', 'karachi' )['grandTotal'] ) . ' grey structure (' . $y . '). Calculator inside.',
 		),
 		'lanter-roof-slab-cost-pakistan' => array(
-			'title' => 'Lanter Cost per Sq Ft ' . $y . ': PKR ' . number_format( round( hcc_lanter_qty( 1000 )['per_sqft'] ) ) . ' Material (Calculator)',
+			'title' => 'Lanter (RCC Roof) Cost per Sq Ft: PKR ' . number_format( round( hcc_lanter_qty( 1000 )['per_sqft'] ) ) . ' Material (' . hcc_rates_month() . ')',
 			'desc'  => 'Lanter (roof slab) cost in Pakistan: about PKR ' . number_format( round( hcc_lanter_qty( 1000 )['per_sqft'] ) ) . '/sq ft material for 5 inch 1:2:4. Cement bags, steel kg and cost for any area (' . $y . ').',
 		),
 		'about-us' => array(
@@ -290,15 +290,15 @@ function hcc_seo_meta_map() {
 			'desc'  => 'ConstructionCostPK disclaimer: our construction cost figures are planning estimates, not quotations. Always confirm with a licensed contractor or engineer.',
 		),
 		'3-marla-house-construction-cost' => array(
-			'title' => '3 Marla House Construction Cost ' . $y . ': ~PKR ' . hcc_title_amount( hcc_estimate( 675, 1 )['grandTotal'] ) . ' (Calculator)',
+			'title' => '3 Marla House Construction Cost ' . $y . ': ~PKR ' . hcc_title_amount( hcc_estimate( 675, 1 )['grandTotal'] ) . ' Single Storey',
 			'desc'  => '3 Marla (675 sq ft) house in ' . $y . ': about PKR ' . hcc_lakh_crore( hcc_estimate( 675, 1 )['grandTotal'] ) . ' single storey or ' . hcc_lakh_crore( hcc_estimate( 675, 2 )['grandTotal'] ) . ' double, grey structure from PKR ' . hcc_lakh_crore( hcc_estimate( 675, 1, 'grey' )['grandTotal'] ) . '. Lahore rates + calculator.',
 		),
 		'4-marla-house-construction-cost' => array(
-			'title' => '4 Marla House Construction Cost ' . $y . ': ~PKR ' . hcc_title_amount( hcc_estimate( 900, 1 )['grandTotal'] ) . ' (Calculator)',
+			'title' => '4 Marla House Construction Cost ' . $y . ': ~PKR ' . hcc_title_amount( hcc_estimate( 900, 1 )['grandTotal'] ) . ' Single Storey',
 			'desc'  => 'A 4 Marla house costs about PKR ' . hcc_lakh_crore( hcc_estimate( 900, 1 )['grandTotal'] ) . ' complete or PKR ' . hcc_lakh_crore( hcc_estimate( 900, 1, 'grey' )['grandTotal'] ) . ' grey structure (' . $y . ', Lahore). Free calculator for your city with PDF report.',
 		),
 		'construction-cost-lahore' => array(
-			'title' => 'Construction Cost per Sq Ft in Lahore ' . $y . ' (LDA, DHA, Bahria)',
+			'title' => 'Construction Cost in Lahore ' . $y . ': PKR ' . number_format( round( hcc_rate_per_sqft( 'complete', 'lahore' ) ) ) . '/Sq Ft (Grey PKR ' . number_format( round( hcc_rate_per_sqft( 'grey', 'lahore' ) ) ) . ')',
 			'desc'  => 'Construction cost in Lahore is about PKR ' . number_format( round( hcc_rate_per_sqft( 'complete', 'lahore' ) ) ) . '/sq ft complete and PKR ' . number_format( round( hcc_rate_per_sqft( 'grey', 'lahore' ) ) ) . '/sq ft grey structure (' . $y . '). 5 Marla to 1 Kanal costs + free calculator.',
 		),
 		'construction-cost-karachi' => array(
