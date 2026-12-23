@@ -283,7 +283,7 @@ function hcc_seo_meta_map() {
 		),
 		'privacy-policy' => array(
 			'title' => 'Privacy Policy – ConstructionCostPK',
-			'desc'  => 'ConstructionCostPK privacy policy: calculator inputs stay in your browser, analytics run only with consent, and how contact and feedback data are used.',
+			'desc'  => 'ConstructionCostPK privacy policy: calculator inputs stay in your browser, analytics can be declined and never receive your inputs, and how contact and feedback data are used.',
 		),
 		'disclaimer' => array(
 			'title' => 'Disclaimer – ConstructionCostPK',

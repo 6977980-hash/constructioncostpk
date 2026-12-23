@@ -382,7 +382,11 @@ add_filter( 'redirect_canonical', function ( $redirect, $requested ) {
  * the post itself is not re-saved and Rank Math kept showing 15 Oct 2026.
  * Use the later of the post's own modified date and the rates date. */
 add_filter( 'rank_math/sitemap/entry', function ( $url, $type, $object ) {
-	if ( 'post' !== $type || ! is_array( $url ) || ! ( $object instanceof WP_Post ) || 'page' !== $object->post_type ) return $url;
+	// v1.18.1: Rank Math passes a plain database row here, not a WP_Post, so
+	// the old "instanceof WP_Post" check skipped every page. Load the post by ID.
+	if ( 'post' !== $type || ! is_array( $url ) || ! is_object( $object ) || empty( $object->ID ) ) return $url;
+	$object = get_post( (int) $object->ID );
+	if ( ! $object || 'page' !== $object->post_type ) return $url;
 	$key = hcc_page_key( $object );
 	if ( ! $key || in_array( $key, array( 'about-us', 'contact-us', 'privacy-policy', 'disclaimer' ), true ) ) return $url;
 	$rates = strtotime( hcc_rates_date() . ' 12:00:00 UTC' );
@@ -392,8 +396,17 @@ add_filter( 'rank_math/sitemap/entry', function ( $url, $type, $object ) {
 }, 10, 3 );
 
 /** Rank Math caches sitemaps: rebuild them after the Customizer saves new rates. */
-add_action( 'customize_save_after', function () {
+function hcc_flush_sitemap_cache() {
 	if ( class_exists( '\RankMath\Sitemap\Cache' ) && method_exists( '\RankMath\Sitemap\Cache', 'invalidate_storage' ) ) {
 		\RankMath\Sitemap\Cache::invalidate_storage();
 	}
-} );
+}
+add_action( 'customize_save_after', 'hcc_flush_sitemap_cache' );
+/* v1.18.1: also rebuild once after a theme update, so a fixed lastmod shows without a Customizer save. */
+add_action( 'init', function () {
+	$v = wp_get_theme( get_template() )->get( 'Version' );
+	if ( $v && get_option( 'hcc_sitemap_flushed_ver' ) !== $v ) {
+		hcc_flush_sitemap_cache();
+		update_option( 'hcc_sitemap_flushed_ver', $v, false );
+	}
+}, 99 );

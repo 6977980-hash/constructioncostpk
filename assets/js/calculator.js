@@ -189,8 +189,11 @@
     // default. A rate the visitor typed is their own local quote.
     // v1.16.0: cement left at the default uses the city's own PBS price.
     var cityCement = CITY_CEMENT[inputs.city] > 0 ? CITY_CEMENT[inputs.city] : 0;
+    // v1.18.1: a rate the visitor typed (inputs.rateCustom) is used exactly,
+    // even when it equals the national default.
+    var custom = inputs.rateCustom || {};
     function mrate(k) {
-      if (Math.abs(rates[k] - DEFAULT_RATES[k]) >= 0.0001) return rates[k];
+      if (custom[k] || Math.abs(rates[k] - DEFAULT_RATES[k]) >= 0.0001) return rates[k];
       if (k === "cement" && cityCement) return cityCement;
       return rates[k] * matCityFactor;
     }
@@ -292,7 +295,7 @@
         woodwork: itemWoodwork, miscFinish: itemMiscFinish, finishLabour: itemFinishLabour,
         roomExtras: itemRoomExtras, turnkey: itemTurnkey, boundaryWall: itemBoundaryWall, approvalFee: itemApprovalFee
       },
-      qty: qty,
+      qty: qty, basementQtyFactor: basementQtyFactor,
       constructionType: constructionType, quality: inputs.quality, city: inputs.city
     };
   }
@@ -321,6 +324,31 @@
   var costBreakdownBody = $("cost-breakdown-body");
   var qtyBody = $("qty-body");
   var formError = $("form-error");
+  // v1.18.1: soft warning (the estimate still shows) for areas bigger than the plot allows.
+  var formWarn = null;
+  if (formError) {
+    formWarn = document.createElement("div");
+    formWarn.id = "form-warn"; formWarn.className = "error-box warn-box"; formWarn.hidden = true;
+    formWarn.setAttribute("role", "status");
+    formError.parentNode.insertBefore(formWarn, formError.nextSibling);
+  }
+  function areaWarning(inputs) {
+    var plot = inputs.plotSqft;
+    if (!(plot > 0)) return "";
+    var maxCovered = plot * Math.max(1, inputs.storeys);
+    if (inputs.coveredArea > maxCovered * 1.05) {
+      return "Check the covered area: " + Math.round(inputs.coveredArea).toLocaleString("en-US") + " sq ft is more than the whole plot (" + Math.round(plot).toLocaleString("en-US") + " sq ft) \u00d7 " + inputs.storeys + (inputs.storeys === 1 ? " storey" : " storeys") + ". If your design really has cantilevers or a mezzanine, the estimate below still uses your number.";
+    }
+    if (inputs.hasBasement && inputs.basementArea > plot * 1.05) {
+      return "Check the basement area: it is bigger than the plot (" + Math.round(plot).toLocaleString("en-US") + " sq ft). The estimate below still uses your number.";
+    }
+    return "";
+  }
+  function showAreaWarning(inputs) {
+    if (!formWarn) return;
+    var w = inputs ? areaWarning(inputs) : "";
+    formWarn.textContent = w; formWarn.hidden = !w;
+  }
   var coveredAreaTouched = false;
   var wallLengthTouched = false;
 
@@ -477,15 +505,34 @@
       bedrooms: parseInt($("bedrooms").value, 10) || 0,
       bathrooms: parseInt($("bathrooms").value, 10) || 0,
       kitchens: parseInt($("kitchens").value, 10) || 0,
+      // v1.18.1: an empty rate box means "use the default", not zero.
       rates: {
-        cement: num($("rate-cement")),
-        steel: num($("rate-steel")),
-        bricksPer1000: num($("rate-bricks")),
-        sand: num($("rate-sand")),
-        crush: num($("rate-crush")),
-        approvalPerMarla: $("rate-approval") ? num($("rate-approval")) : DEFAULT_RATES.approvalPerMarla
-      }
+        cement: num($("rate-cement"), DEFAULT_RATES.cement),
+        steel: num($("rate-steel"), DEFAULT_RATES.steel),
+        bricksPer1000: num($("rate-bricks"), DEFAULT_RATES.bricksPer1000),
+        sand: num($("rate-sand"), DEFAULT_RATES.sand),
+        crush: num($("rate-crush"), DEFAULT_RATES.crush),
+        approvalPerMarla: $("rate-approval") ? num($("rate-approval"), DEFAULT_RATES.approvalPerMarla) : DEFAULT_RATES.approvalPerMarla
+      },
+      rateCustom: rateCustomState()
     };
+  }
+  var RATE_IDS = { cement: "rate-cement", steel: "rate-steel", bricksPer1000: "rate-bricks", sand: "rate-sand", crush: "rate-crush", approvalPerMarla: "rate-approval" };
+  // A rate box counts as custom once the visitor has typed in it and it is not empty.
+  function rateCustomState() {
+    var out = {};
+    Object.keys(RATE_IDS).forEach(function (k) {
+      var el = $(RATE_IDS[k]);
+      out[k] = !!(el && el.dataset.custom === "1" && el.value.trim() !== "" && isFinite(parseFloat(el.value)));
+    });
+    return out;
+  }
+  Object.keys(RATE_IDS).forEach(function (k) {
+    var el = $(RATE_IDS[k]);
+    if (el) el.addEventListener("input", function () { el.dataset.custom = "1"; });
+  });
+  function clearRateCustom() {
+    Object.keys(RATE_IDS).forEach(function (k) { var el = $(RATE_IDS[k]); if (el) delete el.dataset.custom; });
   }
 
   // v1.9.0: the form is novalidate, so negative or absurd numbers are caught here.
@@ -579,6 +626,11 @@
     addQty("Bricks", Math.round(result.qty.bricks).toLocaleString("en-US") + " nos.");
     addQty("Sand", Math.round(result.qty.sandCft).toLocaleString("en-US") + " cft");
     addQty("Crush / Bajri", Math.round(result.qty.crushCft).toLocaleString("en-US") + " cft");
+    if (result.basementArea > 0) {
+      var bn = document.createElement("tr");
+      bn.innerHTML = '<td colspan="2" class="hint">These quantities include the basement. Its material and labour cost is in the \u201cBasement Construction (extra)\u201d line above, so the cement, steel, bricks and sand lines there are for the floors above ground only.</td>';
+      qtyBody.appendChild(bn);
+    }
     if (inputs.constructionType !== "grey") {
       addQty("Tiles / Flooring (approx.)", Math.round(result.totalArea * 1.05).toLocaleString("en-US") + " sq ft (incl. ~5% wastage)");
     }
@@ -607,29 +659,38 @@
       formError.hidden = false;
       // v1.9.0: don't leave an old result on screen next to the error.
       resultsSection.hidden = true;
-      lastResult = null; lastInputs = null;
+      lastResult = null; lastInputs = null; liveActive = false; showAreaWarning(null);
       return;
     }
     formError.hidden = true;
+    showAreaWarning(inputs);
     var result = computeEstimate(inputs);
-    lastResult = result; lastInputs = inputs;
+    lastResult = result; lastInputs = inputs; liveActive = true;
     renderResults(result, inputs);
     updateShare(result, inputs);
     resetFeedback();
-    track("calculate", { construction_type: inputs.constructionType, quality: inputs.quality, city: inputs.city, covered_area: Math.round(inputs.coveredArea || 0), value: Math.round(result.grandTotal) });
+    // v1.18.1: count the click only. No calculator input (city, area, budget) is sent to analytics.
+    track("calculate", {});
   });
 
   // v1.12.0: once a result is on screen, it follows every input change
   // (no scrolling, no extra click). An invalid value shows the error instead.
-  var liveTimer = null;
+  var liveTimer = null, liveActive = false;
   function liveUpdate() {
-    if (!lastResult) return;
+    if (!liveActive) return;
     clearTimeout(liveTimer);
     liveTimer = setTimeout(function () {
       var inputs = readInputs();
       var err = validateInputs(inputs);
-      if (err) { formError.textContent = err; formError.hidden = false; return; }
+      if (err) {
+        // v1.18.1: hide the old result so it can't be shared or saved as a PDF next to the error.
+        formError.textContent = err; formError.hidden = false; showAreaWarning(null);
+        resultsSection.hidden = true;
+        lastResult = null; lastInputs = null;
+        return;
+      }
       formError.hidden = true;
+      showAreaWarning(inputs);
       var result = computeEstimate(inputs);
       lastResult = result; lastInputs = inputs;
       renderResults(result, inputs, true);
@@ -648,7 +709,8 @@
       if (basementAreaWrap) basementAreaWrap.hidden = true;
       if (wallLengthWrap) wallLengthWrap.hidden = true;
       resultsSection.hidden = true;
-      lastResult = null; lastInputs = null;
+      lastResult = null; lastInputs = null; liveActive = false;
+      clearRateCustom(); showAreaWarning(null);
       formError.hidden = true;
       updatePlotHintAndSuggestion();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -669,19 +731,22 @@
   function shareParams(inputs) {
     var p = new URLSearchParams();
     p.set("c", inputs.city); p.set("ps", inputs.plotSize); p.set("pu", inputs.plotUnit);
-    if (inputs.marlaToSqft !== 225 && (inputs.plotUnit === "marla" || inputs.plotUnit === "kanal")) p.set("ms", inputs.marlaToSqft);
-    p.set("ca", Math.round(inputs.coveredArea)); p.set("st", inputs.storeys);
+    // v1.18.1: keep the Marla standard for every unit (the approval fee is per Marla)
+    // and keep decimals in areas, so a shared link opens the same estimate.
+    if (inputs.marlaToSqft !== 225) p.set("ms", inputs.marlaToSqft);
+    p.set("ca", dec2(inputs.coveredArea)); p.set("st", inputs.storeys);
     p.set("t", inputs.constructionType); p.set("q", inputs.quality);
     if (inputs.designComplexity !== "typical") p.set("d", inputs.designComplexity);
     p.set("r", inputs.bedrooms + "-" + inputs.bathrooms + "-" + inputs.kitchens);
-    if (inputs.hasBasement) p.set("bs", Math.round(inputs.basementArea));
-    if (inputs.hasBoundaryWall) p.set("bw", Math.round(inputs.wallLength));
+    if (inputs.hasBasement) p.set("bs", dec2(inputs.basementArea));
+    if (inputs.hasBoundaryWall) p.set("bw", dec2(inputs.wallLength));
     if (inputs.hasApprovalFee) p.set("ap", 1);
     Object.keys(SHARE_RATE_KEYS).forEach(function (k) {
-      if (Math.abs(inputs.rates[k] - DEFAULT_RATES[k]) > 0.0001) p.set(SHARE_RATE_KEYS[k], inputs.rates[k]);
+      if ((inputs.rateCustom && inputs.rateCustom[k]) || Math.abs(inputs.rates[k] - DEFAULT_RATES[k]) > 0.0001) p.set(SHARE_RATE_KEYS[k], inputs.rates[k]);
     });
     return p.toString();
   }
+  function dec2(x) { return Math.round((+x || 0) * 100) / 100; }
   function shareUrl(inputs) { return location.origin + location.pathname + "#est:" + shareParams(inputs); }
   function updateShare(result, inputs) {
     var wa = $("share-wa-btn");
@@ -718,7 +783,11 @@
   function intStr(n) { return Math.round(n).toLocaleString("en-US"); }
   function roundUp(n, step) { return Math.ceil(n / step) * step; }
   function materialListText(result, inputs) {
-    var q = result.qty, it = result.items, steelKg = roundUp(q.steelKg, 50), rd = (window.hccCalc && window.hccCalc.ratesDate) || "";
+    // v1.18.1: quantities include any basement, so the cost beside each one does too.
+    var bf = result.basementQtyFactor > 1 ? result.basementQtyFactor : 1;
+    var q = result.qty, it = {}, steelKg = roundUp(q.steelKg, 50), rd = (window.hccCalc && window.hccCalc.ratesDate) || "";
+    Object.keys(result.items).forEach(function (k) { it[k] = result.items[k]; });
+    ["cement", "steel", "bricks", "sandCrush"].forEach(function (k) { it[k] *= bf; });
     function cost(v) { var l = toLacCroreLabel(v); return l ? ", kharcha " + l.replace("≈ ", "≈ PKR ") : ""; }
     var lines = [
       "*Ghar ka material list*",
@@ -736,6 +805,7 @@
     if (inputs.constructionType !== "grey") lines.push("6. Tiles / farsh: takreeban " + intStr(roundUp(result.totalArea * 1.05, 10)) + " sq ft (5% wastage samait)");
     lines.push("");
     lines.push("Ret aur bajri ka kharcha: " + (toLacCroreLabel(it.sandCrush) || formatPKR(it.sandCrush)).replace("≈ ", "≈ PKR "));
+    if (bf > 1) lines.push("Basement ka material bhi upar ki miqdaar aur kharche mein shamil hai.");
     lines.push("Ye andaza hai" + (rd ? " (rates " + rd + ")" : "") + ". Asal miqdaar naqshe aur design par depend karti hai.");
     lines.push("Apna hisaab yahan lagayein: " + shareUrl(inputs));
     return lines.join("\n");
@@ -825,7 +895,7 @@
     out.className = "qc-result " + cls;
     out.hidden = false;
     var key = verdict + "|" + scope;
-    if (key !== qcTracked) { qcTracked = key; track("quote_check", { verdict: verdict.toLowerCase(), scope: scope }); }
+    if (key !== qcTracked) { qcTracked = key; track("quote_check", {}); }
   }
   if ($("qc-rate")) {
     $("qc-rate").addEventListener("input", function () { if (lastResult) updateQuoteCheck(lastResult, lastInputs); });
@@ -867,7 +937,7 @@
     }
     if (hasApprovalCheckbox) hasApprovalCheckbox.checked = p.has("ap");
     var rateIds = { cement: "rate-cement", steel: "rate-steel", bricksPer1000: "rate-bricks", sand: "rate-sand", crush: "rate-crush", approvalPerMarla: "rate-approval" };
-    Object.keys(SHARE_RATE_KEYS).forEach(function (k) { if (p.has(SHARE_RATE_KEYS[k])) setVal($(rateIds[k]), p.get(SHARE_RATE_KEYS[k])); });
+    Object.keys(SHARE_RATE_KEYS).forEach(function (k) { if (p.has(SHARE_RATE_KEYS[k])) { var el = $(rateIds[k]); setVal(el, p.get(SHARE_RATE_KEYS[k])); if (el) el.dataset.custom = "1"; } });
     updateQuickAnswer();
     updateCityRatesNote();
     if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit", { cancelable: true }));
@@ -1030,6 +1100,7 @@
     tableRow("Bricks", Math.round(lastResult.qty.bricks).toLocaleString("en-US") + " nos.");
     tableRow("Sand", Math.round(lastResult.qty.sandCft).toLocaleString("en-US") + " cft");
     tableRow("Crush / Bajri", Math.round(lastResult.qty.crushCft).toLocaleString("en-US") + " cft");
+    if (lastResult.basementArea > 0) tableRow("Note", "Quantities include the basement (cost in Basement line)");
     if (lastInputs.constructionType !== "grey") tableRow("Tiles / Flooring (approx.)", Math.round(lastResult.totalArea * 1.05).toLocaleString("en-US") + " sq ft");
     y += 4; divider();
 
@@ -1055,7 +1126,7 @@
       btn.textContent = "Preparing PDF…";
       loadJsPdf().then(function () {
         buildAndDownloadPdf();
-        if (lastInputs) track("pdf_download", { construction_type: lastInputs.constructionType, city: lastInputs.city });
+        if (lastInputs) track("pdf_download", {});
         btn.disabled = false;
         btn.textContent = originalLabel;
       }).catch(function () {
