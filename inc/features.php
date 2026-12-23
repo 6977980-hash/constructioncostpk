@@ -168,7 +168,7 @@ add_action( 'wp_footer', function () {
 	if ( ! $ids['ga4'] && ! $ids['clarity'] ) return;
 	?>
 	<div id="hcc-consent" class="consent-bar" role="dialog" aria-live="polite" aria-label="Cookie consent" hidden>
-		<p>We use optional analytics cookies to see which calculators help people most. Your calculator inputs are never collected. <a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>">Privacy policy</a></p>
+		<p>We use Google Analytics cookies to count visits and see which calculators help people most. Click Decline to turn them off. Your calculator inputs are never sent to analytics. <a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>">Privacy policy</a></p>
 		<div class="consent-btns"><button type="button" class="btn btn-secondary" data-consent="denied">Decline</button><button type="button" class="btn btn-primary" data-consent="granted">Accept</button></div>
 	</div>
 	<script>

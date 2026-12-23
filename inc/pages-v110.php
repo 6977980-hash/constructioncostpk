@@ -106,9 +106,12 @@ function hcc_sc_lanter_calc() {
 		. '<label>Labour + shuttering (PKR per sq ft, from your contractor) <input type="number" id="lc-lab" min="0" step="any" inputmode="decimal" placeholder="e.g. your contractor’s rate"></label></div>'
 		. '<output id="lc-out" for="lc-area lc-thick lc-mix" aria-live="polite">For 1,000 sq ft at 5 inch: <strong>' . number_format( round( $q['cement'] ) ) . ' cement bags</strong>, ' . number_format( round( $q['steel'] ) ) . ' kg steel, ' . number_format( round( $q['sand'] ) ) . ' cft sand, ' . number_format( round( $q['crush'] ) ) . ' cft crush. Material cost <strong>' . hcc_pkr( $q['material'] ) . '</strong> (' . hcc_pkr( $q['per_sqft'] ) . ' per sq ft), without labour and shuttering.</output></div>';
 	$h .= '<script data-no-optimize="1">(function(){var g=function(i){return document.getElementById(i)},o=g("lc-out");if(!o)return;'
-		. 'function n(i){return parseFloat(g(i).value)||0}function f(x){return Math.round(x).toLocaleString("en-US")}'
-		. 'function run(){var a=n("lc-area"),t=parseFloat(g("lc-thick").value),p=g("lc-mix").value.split(":").map(parseFloat),s=p[0]+p[1]+p[2],dry=a*t/12*' . $d['dry'] . ','
-		. 'c=dry*p[0]/s/' . $d['bag_cft'] . ',sa=dry*p[1]/s,cr=dry*p[2]/s,st=a*n("lc-steelq"),m=c*n("lc-cement")+sa*n("lc-sand")+cr*n("lc-crush")+st*n("lc-steel"),l=a*n("lc-lab");'
+		. 'function n(i){var e=g(i),v=parseFloat(e.value);if(e.value.trim()===""&&i!=="lc-lab"&&i!=="lc-area")v=parseFloat(e.defaultValue);return isFinite(v)?v:NaN}function f(x){return Math.round(x).toLocaleString("en-US")}'
+		. 'function bad(){var a=n("lc-area");if(!(a>0)||a>200000)return "Please enter a slab area between 1 and 200,000 sq ft.";'
+		. 'var ids=["lc-steelq","lc-cement","lc-steel","lc-sand","lc-crush"];for(var k=0;k<ids.length;k++){var v=n(ids[k]);if(!(v>=0)||v>100000)return "Please enter a rate or steel quantity of zero or more.";}'
+		. 'var l=g("lc-lab").value.trim();if(l!==""&&!(parseFloat(l)>=0))return "Labour and shuttering rate cannot be negative.";return ""}'
+		. 'function run(){var e=bad();if(e){o.textContent=e;return;}var a=n("lc-area"),t=parseFloat(g("lc-thick").value),p=g("lc-mix").value.split(":").map(parseFloat),s=p[0]+p[1]+p[2],dry=a*t/12*' . $d['dry'] . ','
+		. 'c=dry*p[0]/s/' . $d['bag_cft'] . ',sa=dry*p[1]/s,cr=dry*p[2]/s,st=a*n("lc-steelq"),m=c*n("lc-cement")+sa*n("lc-sand")+cr*n("lc-crush")+st*n("lc-steel"),l=a*(n("lc-lab")||0);'
 		. 'var h="For "+f(a)+" sq ft at "+t+" inch: <strong>"+f(c)+" cement bags</strong>, "+f(st)+" kg steel, "+f(sa)+" cft sand, "+f(cr)+" cft crush. Material cost <strong>PKR "+f(m)+"</strong>"+(a?" (PKR "+f(m/a)+" per sq ft)":"");'
 		. 'h+=l?". With labour and shuttering: <strong>PKR "+f(m+l)+"</strong> (PKR "+f((m+l)/a)+" per sq ft).":", without labour and shuttering.";o.innerHTML=h;}'
 		. 'document.querySelectorAll("#lanter-calc input,#lanter-calc select").forEach(function(e){e.addEventListener("input",run);e.addEventListener("change",run);});run();})();</script>';
