@@ -185,6 +185,15 @@ function hcc_page_key( $post = null ) {
 	$reg = hcc_page_registry();
 	return isset( $reg[ $post->post_name ] ) ? $post->post_name : '';
 }
+/**
+ * v1.18.2 — stored page titles end in a fixed "(2026)". On the front end show
+ * the year of the rates date instead, so the H1, breadcrumbs and links always
+ * match the SEO title.
+ */
+add_filter( 'the_title', function ( $title, $id = 0 ) {
+	if ( is_admin() || ! $id || ! preg_match( '/\(20\d\d\)/', (string) $title ) ) return $title;
+	return hcc_page_key( $id ) ? preg_replace( '/\(20\d\d\)/', '(' . hcc_year() . ')', $title ) : $title;
+}, 10, 2 );
 function hcc_page_url( $key ) {
 	if ( 'home' === $key ) return home_url( '/' );
 	return home_url( '/' . $key . '/' );

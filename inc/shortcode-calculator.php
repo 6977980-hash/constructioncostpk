@@ -818,7 +818,7 @@ function house_cost_calculator_shortcode( $atts ) {
 			</fieldset>
 
 			<fieldset>
-				<legend>Material, Labour &amp; Fee Rates (Advanced)</legend>
+				<legend>Material &amp; Fee Rates (Advanced)</legend>
 				<details class="advanced">
 					<summary>Customize construction material rates Pakistan <?php echo esc_html( hcc_year() ); ?> for your local market</summary>
 					<p class="hint" style="margin:10px 0 0;">Defaults are our planning rates, last reviewed <?php echo esc_html( hcc_rates_date_human() ); ?>. Left as it is, the cement rate follows your city's own price (Pakistan Bureau of Statistics weekly city prices). Edit any field below to match your city's current supplier quotations — the calculator then uses your numbers exactly as entered (no city adjustment).</p>
@@ -1059,7 +1059,7 @@ function hcc_render_guide( $img_url ) {
 					<?php echo hcc_cost_chart_svg(); // phpcs:ignore -- built from escaped engine numbers ?>
 					<figcaption>Construction cost per square foot in Pakistan by quality tier, cheapest to most expensive city (<?php echo esc_html( hcc_year() ); ?>).</figcaption>
 				</figure>
-				<p>Construction cost per square foot is simply your total estimated cost divided by total covered area, and it's the most common way contractors and homeowners in Pakistan compare projects — and the fastest way to compare a construction cost calculator Lahore result against a construction cost calculator Karachi or construction cost calculator Islamabad result. At this calculator's current default rates (<?php echo esc_html( hcc_rates_date_human() ); ?>), from the cheapest city to Islamabad, the ranges are:</p>
+				<p>Construction cost per square foot is simply your building cost (without the optional boundary wall and approval fee) divided by total covered area, and it's the most common way contractors and homeowners in Pakistan compare projects — and the fastest way to compare a construction cost calculator Lahore result against a construction cost calculator Karachi or construction cost calculator Islamabad result. At this calculator's current default rates (<?php echo esc_html( hcc_rates_date_human() ); ?>), from the cheapest city to Islamabad, the ranges are:</p>
 				<ul>
 					<?php
 					foreach ( array( 'grey' => 'Grey structure only (economy to premium)', 'economy' => 'Complete house — economy quality', 'standard' => 'Complete house — standard quality', 'premium' => 'Complete house — premium quality', 'luxury' => 'Complete house — luxury quality', 'turnkey' => 'Turnkey (standard to luxury fit-out)' ) as $hcc_bk => $hcc_bl ) {

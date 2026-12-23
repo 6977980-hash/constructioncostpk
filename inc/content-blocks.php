@@ -631,6 +631,20 @@ function hcc_sc_methodology() {
 		$rows[] = array( ucfirst( $k ), $v['qtyFactor'], 'PKR ' . number_format( $v['greyLabour'] ), 'PKR ' . number_format( $v['finishRate'] ), round( $v['finishLabourShare'] * 100 ) . '%', 'PKR ' . number_format( $v['turnkeyRate'] ) );
 	}
 	$out .= hcc_table( array( 'Quality', 'Quantity factor', 'Structure labour / sq ft', 'Finishing / sq ft', 'Labour share of finishing', 'Turnkey add-on / sq ft' ), $rows );
+	// v1.18.2: the remaining assumptions, read from the engine's own tables.
+	$out .= '<h2>Extra rooms and boundary wall rates</h2>';
+	$rows = array();
+	foreach ( hcc_room_unit_cost() as $k => $v ) {
+		$rows[] = array( ucfirst( $k ), hcc_pkr( $v['bathroom'] ), hcc_pkr( $v['kitchen'] / 2 ), hcc_pkr( $v['kitchen'] ), hcc_pkr( $q[ $k ]['wallRatePerRft'] ) );
+	}
+	$out .= hcc_table( array( 'Quality', 'Each extra bathroom', 'Each extra kitchen (complete house)', 'Each extra kitchen (turnkey)', 'Boundary wall / running ft' ), $rows );
+	$out .= '<p class="hint">One bathroom per two bedrooms (rounded up) and one kitchen are already included. The default 3 bedrooms and 3 bathrooms therefore add one extra bathroom. For the city adjustment, a boundary wall counts as 62% material and 38% labour.</p>';
+	$out .= '<h2>Design factors</h2>';
+	$names = array( 'efficient' => 'Efficient / simple layout', 'typical' => 'Typical layout', 'complex' => 'Architecturally complex' );
+	$rows = array();
+	foreach ( hcc_design_complexity_table() as $k => $v ) $rows[] = array( $names[ $k ], number_format( $v['qtyBump'], 2 ), number_format( $v['labourFactor'], 2 ) );
+	$out .= hcc_table( array( 'Design', 'Material quantity factor', 'Labour factor' ), $rows );
+	$out .= '<p class="hint">The labour factor applies to structure labour, finishing labour and the turnkey add-on. In the material and labour totals, a basement is split 65% material and 35% labour.</p>';
 	$out .= '<h2>City factors</h2>';
 	$rows = array();
 	foreach ( $labels as $k => $l ) $rows[] = array( esc_html( $l ), number_format( $cf[ $k ], 2 ) );

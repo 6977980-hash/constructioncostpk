@@ -115,6 +115,19 @@ function hcc_sc_lanter_calc() {
 		. 'var h="For "+f(a)+" sq ft at "+t+" inch: <strong>"+f(c)+" cement bags</strong>, "+f(st)+" kg steel, "+f(sa)+" cft sand, "+f(cr)+" cft crush. Material cost <strong>PKR "+f(m)+"</strong>"+(a?" (PKR "+f(m/a)+" per sq ft)":"");'
 		. 'h+=l?". With labour and shuttering: <strong>PKR "+f(m+l)+"</strong> (PKR "+f((m+l)/a)+" per sq ft).":", without labour and shuttering.";o.innerHTML=h;}'
 		. 'document.querySelectorAll("#lanter-calc input,#lanter-calc select").forEach(function(e){e.addEventListener("input",run);e.addEventListener("change",run);});run();})();</script>';
+	// v1.18.2: the page has a working calculator, so describe it like the other calculator pages.
+	$url = home_url( '/lanter-roof-slab-cost-pakistan/' );
+	$app = array(
+		'@context' => 'https://schema.org', '@type' => 'WebApplication', '@id' => $url . '#calculator',
+		'name' => 'Lanter (Roof Slab) Cost Calculator', 'url' => $url,
+		'description' => 'Free online calculator for the cement, steel, sand, crush and material cost of an RCC roof slab (lanter) in Pakistan, by area, thickness and concrete mix.',
+		'applicationCategory' => 'UtilitiesApplication', 'operatingSystem' => 'Any (Web browser)',
+		'offers' => array( '@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'PKR' ),
+		'inLanguage' => 'en-US',
+		'isPartOf' => array( '@id' => home_url( '/' ) . '#website' ), 'publisher' => array( '@id' => home_url( '/' ) . '#organization' ),
+		'dateModified' => hcc_rates_date(),
+	);
+	$h .= '<script type="application/ld+json">' . wp_json_encode( $app, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG ) . '</script>';
 	return $h;
 }
 add_shortcode( 'hcc_lanter_calc', 'hcc_sc_lanter_calc' );

@@ -284,6 +284,8 @@ function hcc_enhance_content( $content ) {
 			return str_replace( '<h2>Changes to This Policy</h2>', $add . '<h2>Changes to This Policy</h2>', $content );
 		}
 		$bottom .= $add;
+	} elseif ( 'disclaimer' === $key ) {
+		$content = preg_replace( '/\bas of 20\d\d\b/', 'as of ' . hcc_year(), $content );
 	} elseif ( 'trust' === $type ) {
 		$bottom .= hcc_author_box();
 	}

@@ -99,7 +99,7 @@
   var CITY_CEMENT_SRC = (window.hccCalc && window.hccCalc.cityCementSrc) || {};
 
   // Upper limits for the form — anything above is almost certainly a typo.
-  var LIMITS = { plotSqft: 200000, coveredArea: 200000, basementArea: 100000, wallLength: 5000, rooms: 30,
+  var LIMITS = { plotSqft: 200000, coveredArea: 200000, basementArea: 100000, wallLength: 5000, bedrooms: 12, bathrooms: 12, kitchens: 4,
     cement: 20000, steel: 2000, bricksPer1000: 200000, sand: 2000, crush: 2000, approvalPerMarla: 2000000 };
 
   var BASEMENT_EXTRA_FACTOR = 1.45; // basement ~45% more per sq ft than ground-floor grey structure
@@ -542,7 +542,7 @@
     if (inputs.coveredArea > LIMITS.coveredArea) return "Covered area looks too large — please check the number (maximum " + LIMITS.coveredArea.toLocaleString("en-US") + " sq ft).";
     if (!inputs.plotSize || inputs.plotSize <= 0) return "Please enter a valid plot size.";
     if (inputs.plotSqft > LIMITS.plotSqft) return "Plot size looks too large — please check the number and unit.";
-    if (inputs.bedrooms < 0 || inputs.bathrooms < 0 || inputs.kitchens < 0 || inputs.bedrooms > LIMITS.rooms || inputs.bathrooms > LIMITS.rooms || inputs.kitchens > LIMITS.rooms) return "Please enter room counts between 0 and " + LIMITS.rooms + ".";
+    if (inputs.bedrooms < 0 || inputs.bathrooms < 0 || inputs.kitchens < 0 || inputs.bedrooms > LIMITS.bedrooms || inputs.bathrooms > LIMITS.bathrooms || inputs.kitchens > LIMITS.kitchens) return "Please enter 0 to " + LIMITS.bedrooms + " bedrooms, 0 to " + LIMITS.bathrooms + " bathrooms and 0 to " + LIMITS.kitchens + " kitchens.";
     if (inputs.hasBasement && inputs.basementArea > LIMITS.basementArea) return "Basement area looks too large — please check the number.";
     if (inputs.hasBoundaryWall && inputs.wallLength > LIMITS.wallLength) return "Boundary wall length looks too large — please check the number.";
     for (var k in RATE_LABELS) {
@@ -569,11 +569,13 @@
   var GREY_KEYS = ["cement", "steel", "bricks", "sandCrush", "structureLabour", "basement"];
   var FINISH_KEYS = ["tiles", "plumbing", "electrical", "paint", "woodwork", "miscFinish", "finishLabour", "roomExtras"];
 
+  function hasSiteExtras(result) { return result.totalArea > 0 && (result.boundaryWallCost > 0 || result.approvalFeeCost > 0); }
+  function allInPerSqft(result) { return result.grandTotal / result.totalArea; }
   function renderResults(result, inputs, noScroll) {
     summaryGrid.innerHTML = "";
     var tiles = [
       { lab: "Total Estimated Cost", val: formatPKR(result.grandTotal), sub: toLacCroreLabel(result.grandTotal), total: true },
-      { lab: "Cost Per Sq Ft", val: formatPKR(result.costPerSqft), sub: "based on " + Math.round(result.totalArea).toLocaleString("en-US") + " sq ft " + (result.basementArea > 0 ? "incl. basement" : "covered area") },
+      { lab: "Cost Per Sq Ft", val: formatPKR(result.costPerSqft), sub: "based on " + Math.round(result.totalArea).toLocaleString("en-US") + " sq ft " + (result.basementArea > 0 ? "incl. basement" : "covered area") + ", without boundary wall and approval fee" },
       { lab: "Grey Structure Cost", val: formatPKR(result.greyStructureSubtotal), sub: result.basementCost > 0 ? "incl. basement" : "" },
       { lab: "Finishing Cost", val: inputs.constructionType === "grey" ? "Not Included" : formatPKR(result.finishingSubtotal), sub: "" },
       { lab: "Estimated Material Cost", val: formatPKR(result.materialCostTotal), sub: "" },
@@ -582,6 +584,9 @@
     if (inputs.constructionType === "turnkey") tiles.push({ lab: "Turnkey Fit-out Add-on", val: formatPKR(result.turnkeyAddon), sub: "" });
     if (result.boundaryWallCost > 0) tiles.push({ lab: "Boundary Wall", val: formatPKR(result.boundaryWallCost), sub: "" });
     if (result.approvalFeeCost > 0) tiles.push({ lab: "Approval / NOC Allowance", val: formatPKR(result.approvalFeeCost), sub: "editable estimate" });
+
+    // v1.18.2: also show the rate with the optional extras when any is selected.
+    if (hasSiteExtras(result)) tiles.splice(2, 0, { lab: "All-inclusive Cost Per Sq Ft", val: formatPKR(allInPerSqft(result)), sub: "incl. boundary wall / approval fee" });
 
     tiles.forEach(function (t) {
       var d = document.createElement("div");
@@ -845,7 +850,8 @@
   var qcScopeTouched = false, qcTracked = "";
   function quoteBenchmark(result, inputs, scope) {
     var r = result;
-    if ((scope === "complete" || scope === "complete-labour") && inputs.constructionType === "grey") {
+    // v1.18.2: a turnkey estimate prices extra kitchens higher, so "complete" is always worked out as complete.
+    if ((scope === "complete" || scope === "complete-labour") && inputs.constructionType !== "complete") {
       var alt = {}; Object.keys(inputs).forEach(function (k) { alt[k] = inputs[k]; });
       alt.constructionType = "complete";
       r = computeEstimate(alt);
@@ -1065,7 +1071,8 @@
 
     heading("Cost Summary", 12.5);
     tableRow("Total Estimated Construction Cost", formatPKR(lastResult.grandTotal), { bold: true, shade: true });
-    tableRow("Cost Per Square Foot", formatPKR(lastResult.costPerSqft));
+    tableRow(hasSiteExtras(lastResult) ? "Cost Per Square Foot (building only)" : "Cost Per Square Foot", formatPKR(lastResult.costPerSqft));
+    if (hasSiteExtras(lastResult)) tableRow("Cost Per Square Foot (all-inclusive)", formatPKR(allInPerSqft(lastResult)));
     tableRow("Grey Structure Cost", formatPKR(lastResult.greyStructureSubtotal));
     if (lastInputs.constructionType !== "grey") tableRow("Finishing Cost", formatPKR(lastResult.finishingSubtotal));
     if (lastInputs.constructionType === "turnkey") tableRow("Turnkey Fit-out Add-on", formatPKR(lastResult.turnkeyAddon));
