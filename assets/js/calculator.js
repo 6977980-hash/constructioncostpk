@@ -731,19 +731,22 @@
   function shareParams(inputs) {
     var p = new URLSearchParams();
     p.set("c", inputs.city); p.set("ps", inputs.plotSize); p.set("pu", inputs.plotUnit);
-    if (inputs.marlaToSqft !== 225 && (inputs.plotUnit === "marla" || inputs.plotUnit === "kanal")) p.set("ms", inputs.marlaToSqft);
-    p.set("ca", Math.round(inputs.coveredArea)); p.set("st", inputs.storeys);
+    // v1.18.1: keep the Marla standard for every unit (the approval fee is per Marla)
+    // and keep decimals in areas, so a shared link opens the same estimate.
+    if (inputs.marlaToSqft !== 225) p.set("ms", inputs.marlaToSqft);
+    p.set("ca", dec2(inputs.coveredArea)); p.set("st", inputs.storeys);
     p.set("t", inputs.constructionType); p.set("q", inputs.quality);
     if (inputs.designComplexity !== "typical") p.set("d", inputs.designComplexity);
     p.set("r", inputs.bedrooms + "-" + inputs.bathrooms + "-" + inputs.kitchens);
-    if (inputs.hasBasement) p.set("bs", Math.round(inputs.basementArea));
-    if (inputs.hasBoundaryWall) p.set("bw", Math.round(inputs.wallLength));
+    if (inputs.hasBasement) p.set("bs", dec2(inputs.basementArea));
+    if (inputs.hasBoundaryWall) p.set("bw", dec2(inputs.wallLength));
     if (inputs.hasApprovalFee) p.set("ap", 1);
     Object.keys(SHARE_RATE_KEYS).forEach(function (k) {
       if ((inputs.rateCustom && inputs.rateCustom[k]) || Math.abs(inputs.rates[k] - DEFAULT_RATES[k]) > 0.0001) p.set(SHARE_RATE_KEYS[k], inputs.rates[k]);
     });
     return p.toString();
   }
+  function dec2(x) { return Math.round((+x || 0) * 100) / 100; }
   function shareUrl(inputs) { return location.origin + location.pathname + "#est:" + shareParams(inputs); }
   function updateShare(result, inputs) {
     var wa = $("share-wa-btn");
