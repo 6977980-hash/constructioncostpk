@@ -32,6 +32,8 @@ add_action( 'customize_register', function ( $wp_customize ) {
 		'source_bricks' => array( 'Source for bricks rate', 'text', '', '' ),
 		'source_sand' => array( 'Source for sand rate', 'text', '', '' ),
 		'source_crush' => array( 'Source for crush rate', 'text', '', '' ),
+		'date_cement' => array( 'Date of the cement price (YYYY-MM-DD)', 'text', '', 'Leave empty to use the newest date in the "Cement market prices" rows.' ),
+		'date_steel' => array( 'Date of the steel price (YYYY-MM-DD)', 'text', '', 'The day the dealer price lists were checked. Leave empty to use "Rates last updated".' ),
 		'market_cement' => array( 'Cement market prices (one per line: Brand | Price | Source | Date)', 'textarea', '', 'Only enter prices you verified. Example: Lucky Cement | PKR 1,450/bag | Dealer quote Lahore | 2026-09-18' ),
 		'market_materials' => array( 'City bricks, sand and crush prices (one city per line: City | Bricks per 1,000 | Sand per cft | Crush per cft)', 'textarea', '', 'Optional. Replaces the built-in PBS November 2026 price of that city. Example: Lahore | 26,831 | 87 | 178. PBS gives sand and bajri per 100 cft: divide by 100.' ),
 		'market_materials_month' => array( 'Month of the city bricks, sand and crush prices', 'text', '', 'e.g. December 2026. Leave empty for November 2026.' ),

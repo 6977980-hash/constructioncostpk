@@ -54,7 +54,11 @@ function hcc_citable_sentence( $key ) {
 		case 'construction-cost-guides':
 			return $asof . ', a standard 5 Marla house in Lahore costs about PKR ' . hcc_lakh_crore( hcc_estimate( 1125, 1 )['grandTotal'] ) . ' and a double storey 10 Marla house about PKR ' . hcc_lakh_crore( hcc_estimate( 2250, 2 )['grandTotal'] ) . ' to build (ConstructionCostPK).';
 		case 'construction-cost-by-city':
-			return $asof . ', complete house construction at standard quality ranges from about ' . hcc_format_pkr( hcc_rate_per_sqft( 'complete', 'peshawar' ) ) . ' per sq ft in Peshawar to about ' . hcc_format_pkr( hcc_rate_per_sqft( 'complete', 'islamabad' ) ) . ' per sq ft in Islamabad (ConstructionCostPK).';
+			$by = array();
+			foreach ( hcc_city_labels() as $c => $l ) $by[ $l ] = hcc_rate_per_sqft( 'complete', $c );
+			asort( $by );
+			$names = array_keys( $by );
+			return $asof . ', complete house construction at standard quality ranges from about ' . hcc_format_pkr( reset( $by ) ) . ' per sq ft in ' . $names[0] . ' to about ' . hcc_format_pkr( end( $by ) ) . ' per sq ft in ' . end( $names ) . ' (ConstructionCostPK).';
 		case 'construction-material-rates':
 		case 'cement-rate-today-pakistan':
 			return $asof . ', ConstructionCostPK uses a planning rate of PKR ' . number_format( $r['cement'] ) . ' per 50 kg cement bag; a single storey 5 Marla house needs about ' . number_format( round( hcc_suggest_covered_area( 1125, 1 ) * hcc_base_qty_per_sqft()['cementBags'] ) ) . ' bags (ConstructionCostPK).';
@@ -130,7 +134,7 @@ function hcc_reference_links( $key ) {
 function hcc_sources_box() {
 	$custom = hcc_opt( 'sources_note' );
 	$h = '<aside class="sources-box" aria-label="Sources and method"><h2>Sources &amp; how we calculate these estimates</h2><ul>';
-	$h .= '<li>Default material rates (cement, steel, bricks, sand, crush) were last updated on <strong>' . esc_html( hcc_rates_date_human() ) . '</strong>. ' . ( $custom ? wp_kses_post( $custom ) : 'They are planning rates set from Pakistani supplier and marketplace price lists; each one is editable in the calculator so you can use your own quotation.' ) . '</li>';
+	$h .= '<li>Default material rates (cement, steel, bricks, sand, crush) were last updated on <strong>' . esc_html( hcc_rates_date_human() ) . '</strong>. ' . esc_html( hcc_price_dates_text() ) . ' ' . ( $custom ? wp_kses_post( $custom ) : 'They are planning rates set from Pakistani supplier and marketplace price lists; each one is editable in the calculator so you can use your own quotation.' ) . '</li>';
 	$h .= '<li>Material quantities use standard per-sq-ft thumb rules, adjusted for quality, design complexity, storeys and city — read <a href="' . esc_url( home_url( '/methodology/' ) ) . '">how we calculate these estimates</a>.</li>';
 	$h .= '<li>Estimates are for planning only — see our <a href="' . esc_url( home_url( '/disclaimer/' ) ) . '">disclaimer</a>.</li>';
 	$refs = hcc_reference_links( hcc_page_key() );
@@ -221,7 +225,7 @@ function hcc_about_additions() {
 		$h .= '<li><strong>13 September 2026</strong> — site launched with the main calculator, grey structure calculator and 5/7/10 Marla &amp; 1 Kanal guides.</li>';
 		$h .= '<li><strong>' . esc_html( hcc_rates_date_human() ) . '</strong> — default material rates reviewed.</li>';
 		$h .= '<li><strong>December 2026</strong> — calculator now uses each city\'s own cement price (PBS weekly city prices) and shows its labour rates; added Rawalpindi, Faisalabad, Multan, Peshawar, Gujranwala and Sargodha guides and a short Roman Urdu answer on every guide.</li>'
-			. '<li><strong>December 2026</strong> — bricks, sand and crush now also use each city\'s own price (PBS monthly city survey); before, every city used one national rate.</li>';
+			. '<li><strong>December 2026</strong> — bricks, sand and crush now also use each city\'s own price (PBS monthly city survey); before, every city used one national rate. Lahore figures rose about 5% because of this change, not because prices rose that month.</li>';
 		$h .= '<li><strong>September 2026</strong> — added 3 &amp; 4 Marla guides, Lahore/Karachi/Islamabad city pages, cement and steel rate pages, methodology and the monthly cost index.</li>';
 	}
 	return $h . '</ul>';

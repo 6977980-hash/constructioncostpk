@@ -42,7 +42,6 @@ function hcc_material_rates_rows() {
 }
 function hcc_material_rates_table() {
 	$rows = array();
-	$date = esc_html( hcc_rates_date_human() );
 	// v1.18.0: the cement and steel rows link to their own rate pages.
 	$guides = array( 'cement' => 'cement-rate-today-pakistan', 'steel' => 'steel-saria-rate-today' );
 	foreach ( hcc_material_rates_rows() as $k => $row ) {
@@ -51,10 +50,10 @@ function hcc_material_rates_table() {
 		$label = esc_html( $row[0] );
 		$guide = isset( $guides[ $k ] ) ? $guides[ $k ] : '';
 		if ( $guide && hcc_page_exists( $guide ) && hcc_page_key() !== $guide ) $label = '<a href="' . esc_url( hcc_page_url( $guide ) ) . '">' . $label . '</a>';
-		$rows[] = array( $label, '<strong>' . esc_html( $row[1] ) . '</strong>', $date, $src_html );
+		$rows[] = array( $label, '<strong>' . esc_html( $row[1] ) . '</strong>', esc_html( hcc_material_date_human( $k ) ), $src_html );
 	}
 	return hcc_table( array( 'Material', 'Rate used', 'Rate date', 'Source' ), $rows )
-		. '<p class="hint">These are the default rates the calculator uses (editable in its "Advanced" panel). ' . hcc_cement_city_hint() . ' Market prices change weekly — always get a fresh quotation before buying. See <a href="' . esc_url( home_url( '/construction-material-rates/' ) ) . '">construction material rates</a> for notes on each material.</p>';
+		. '<p class="hint">These are the default rates the calculator uses (editable in its "Advanced" panel). ' . hcc_cement_city_hint() . ' ' . esc_html( hcc_price_dates_text() ) . ' Market prices change weekly — always get a fresh quotation before buying. See <a href="' . esc_url( home_url( '/construction-material-rates/' ) ) . '">construction material rates</a> for notes on each material.</p>';
 }
 add_shortcode( 'hcc_material_rates', 'hcc_material_rates_table' );
 
@@ -276,10 +275,10 @@ add_shortcode( 'hcc_sqyd_table', 'hcc_sc_sqyd_table' );
 function hcc_sc_steel_rate_table() {
 	$r = hcc_default_calc_rates()['steel'];
 	return hcc_table( array( 'Grade 60 saria', 'Planning rate', 'Checked on' ), array(
-		array( 'Per kg', 'PKR ' . number_format( $r ), esc_html( hcc_rates_date_human() ) ),
-		array( 'Per 40 kg (1 man / maund)', 'PKR ' . number_format( $r * 40 ), esc_html( hcc_rates_date_human() ) ),
-		array( 'Per 50 kg', 'PKR ' . number_format( $r * 50 ), esc_html( hcc_rates_date_human() ) ),
-		array( 'Per ton (1,000 kg)', 'PKR ' . number_format( $r * 1000 ), esc_html( hcc_rates_date_human() ) ),
+		array( 'Per kg', 'PKR ' . number_format( $r ), esc_html( hcc_material_date_human( 'steel' ) ) ),
+		array( 'Per 40 kg (1 man / maund)', 'PKR ' . number_format( $r * 40 ), esc_html( hcc_material_date_human( 'steel' ) ) ),
+		array( 'Per 50 kg', 'PKR ' . number_format( $r * 50 ), esc_html( hcc_material_date_human( 'steel' ) ) ),
+		array( 'Per ton (1,000 kg)', 'PKR ' . number_format( $r * 1000 ), esc_html( hcc_material_date_human( 'steel' ) ) ),
 	) );
 }
 add_shortcode( 'hcc_steel_rate_table', 'hcc_sc_steel_rate_table' );
@@ -300,7 +299,7 @@ function hcc_sc_steel_sut_table() {
 		$rows[] = array( $sut . ' sut (' . $mm . ' mm)', hcc_num( $kg, 2 ) . ' kg', 'PKR ' . number_format( round( $kg * $r ) ), hcc_num( $kg * 40, 1 ) . ' kg', 'PKR ' . number_format( round( $kg * 40 * $r, -1 ) ), number_format( round( 1000 / ( $kg * 40 ) ) ) );
 	}
 	return hcc_table( array( 'Saria size', 'Weight per ft', 'Rate per ft', 'One 40 ft bar', 'Price per 40 ft bar', 'Bars in 1 ton' ), $rows )
-		. '<p class="hint">Worked out from the Grade 60 planning rate of PKR ' . number_format( $r ) . ' per kg (' . esc_html( hcc_rates_date_human() ) . ') and the standard weight D² / 533 kg per ft. Dealers sell by weight, so the per-bar price moves with the per-kg rate; thin 3 sut bars are sometimes a little dearer per kg. Bars are also sold in 30 ft and 60 ft lengths.</p>';
+		. '<p class="hint">Worked out from the Grade 60 planning rate of PKR ' . number_format( $r ) . ' per kg (' . esc_html( hcc_material_date_human( 'steel' ) ) . ') and the standard weight D² / 533 kg per ft. Dealers sell by weight, so the per-bar price moves with the per-kg rate; thin 3 sut bars are sometimes a little dearer per kg. Bars are also sold in 30 ft and 60 ft lengths.</p>';
 }
 add_shortcode( 'hcc_steel_sut_table', 'hcc_sc_steel_sut_table' );
 
@@ -657,9 +656,8 @@ function hcc_sc_methodology() {
 add_shortcode( 'hcc_methodology_tables', 'hcc_sc_methodology' );
 
 /* --------------------------------------------------------------------------
- * G2 — Pakistan Construction Cost Index. A snapshot is stored the first time
- * the page renders in each month so month-on-month change is real history,
- * not a guess.
+ * G2 — Pakistan Construction Cost Index. A snapshot is stored for each
+ * month of rates so month-on-month change is real history, not a guess.
  * ------------------------------------------------------------------------ */
 /**
  * v1.9.0: an edition is stored per month and tagged with the method version.
@@ -667,16 +665,22 @@ add_shortcode( 'hcc_methodology_tables', 'hcc_sc_methodology' );
  * history but the new method starts its own baseline, so a methodology change
  * (such as the bricks fix) is never reported as month-on-month inflation.
  * Within a month the edition is refreshed when the default rates change.
+ * v1.19.1: the edition month is the month of the rates (hcc_index_month()).
  */
 function hcc_cost_index_snapshot() {
-	$month = gmdate( 'Y-m' );
+	$month = hcc_index_month();
 	$hist = get_option( 'hcc_cost_index_history', array() );
 	if ( ! is_array( $hist ) ) $hist = array();
-	$cur = isset( $hist[ $month ] ) ? $hist[ $month ] : null;
+	// A rates date set back by mistake must not rewrite an earlier edition.
+	if ( $hist && $month < max( array_keys( $hist ) ) ) return $hist;
 	$city_cement = array_map( function ( $c ) { return (float) $c['rate']; }, hcc_city_cement_rates() );
-	$stale = $cur && ( ( isset( $cur['method'] ) ? (int) $cur['method'] : 1 ) !== HCC_ENGINE_VERSION || $cur['rates'] != hcc_default_calc_rates() || $cur['rates_date'] !== hcc_rates_date() || ( isset( $cur['city_cement'] ) ? $cur['city_cement'] : array() ) != $city_cement || ( isset( $cur['city_materials'] ) ? $cur['city_materials'] : array() ) != hcc_city_material_rates() );
-	if ( ! $cur || $stale ) {
-		$snap = array( 'rates_date' => hcc_rates_date(), 'rates' => hcc_default_calc_rates(), 'method' => HCC_ENGINE_VERSION, 'city_cement' => $city_cement, 'city_materials' => hcc_city_material_rates(), 'cities' => array() );
+	$snap = array(
+		'rates_date' => hcc_rates_date(), 'rates' => hcc_default_calc_rates(), 'method' => HCC_ENGINE_VERSION, 'city_cement' => $city_cement, 'city_materials' => hcc_city_material_rates(),
+		'cement_date' => hcc_material_date( 'cement' ), 'steel_date' => hcc_material_date( 'steel' ), 'materials_month' => hcc_city_materials_month(),
+	);
+	$cur = isset( $hist[ $month ] ) ? $hist[ $month ] : array();
+	if ( array_diff_key( $cur, array( 'cities' => 1 ) ) != $snap ) {
+		$snap['cities'] = array();
 		foreach ( array_keys( hcc_city_labels() ) as $c ) {
 			$snap['cities'][ $c ] = array( 'grey' => round( hcc_rate_per_sqft( 'grey', $c ) ), 'complete' => round( hcc_rate_per_sqft( 'complete', $c ) ) );
 		}
@@ -686,20 +690,50 @@ function hcc_cost_index_snapshot() {
 	}
 	return $hist;
 }
+/** What each calculation method did, for the index history. Add a line whenever HCC_ENGINE_VERSION goes up. */
+function hcc_index_methods() {
+	return array(
+		1 => 'launch formula',
+		2 => 'corrected brick quantity and storey factor',
+		3 => 'each city\'s own cement price',
+		4 => 'each city\'s own cement, bricks, sand and crush prices',
+	);
+}
+/**
+ * v1.19.1 — the December 2026 change from method 3 to 4, worked out on the
+ * same rates (12 December 2026): city => grey before, complete before, grey
+ * after, complete after. The whole difference is method, not market price.
+ */
+function hcc_index_method_change_html() {
+	$d = array(
+		'lahore' => array( 3074, 4634, 3295, 4855 ), 'karachi' => array( 2991, 4532, 3010, 4551 ), 'islamabad' => array( 3108, 4743, 3365, 4999 ),
+		'rawalpindi' => array( 2935, 4448, 3204, 4717 ), 'faisalabad' => array( 2907, 4374, 2978, 4445 ), 'multan' => array( 2907, 4355, 2877, 4325 ),
+		'peshawar' => array( 2855, 4294, 2971, 4410 ), 'gujranwala' => array( 2936, 4394, 3194, 4652 ), 'sialkot' => array( 2928, 4395, 3077, 4543 ),
+		'hyderabad' => array( 2907, 4355, 2685, 4133 ), 'sargodha' => array( 2894, 4333, 2837, 4276 ),
+	);
+	$rows = array();
+	foreach ( hcc_city_labels() as $k => $l ) {
+		if ( ! isset( $d[ $k ] ) ) continue;
+		$p = ( $d[ $k ][3] / $d[ $k ][1] - 1 ) * 100;
+		$rows[] = array( esc_html( $l ), hcc_pkr( $d[ $k ][1] ), hcc_pkr( $d[ $k ][3] ), ( $p > 0 ? '+' : '' ) . number_format( $p, 1 ) . '%' );
+	}
+	return '<h2>December 2026 method change (not a price change)</h2>'
+		. '<p>In December 2026 the calculator began to use each city\'s own bricks, sand and crush prices from the Pakistan Bureau of Statistics. Before that, every city used one national rate. The table shows the same house on the same day, 12 December 2026, with both methods. The difference comes only from the method: it does not mean that construction became dearer or cheaper.</p>'
+		. hcc_table( array( 'City', 'Earlier method, complete / sq ft', 'New method, complete / sq ft', 'Effect of the method' ), $rows );
+}
 function hcc_sc_cost_index() {
 	$hist = hcc_cost_index_snapshot();
 	$months = array_keys( $hist );
 	$cur_m = end( $months );
 	$cur = $hist[ $cur_m ];
-	$cur_meth = isset( $cur['method'] ) ? (int) $cur['method'] : 1;
+	$method = function ( $m ) use ( $hist ) { return isset( $hist[ $m ]['method'] ) ? (int) $hist[ $m ]['method'] : 1; };
+	$cur_meth = $method( $cur_m );
 	// Only compare with an earlier edition made with the same method.
-	$same = array_values( array_filter( $months, function ( $m ) use ( $hist, $cur_meth ) {
-		return ( isset( $hist[ $m ]['method'] ) ? (int) $hist[ $m ]['method'] : 1 ) === $cur_meth;
-	} ) );
+	$same = array_values( array_filter( $months, function ( $m ) use ( $method, $cur_meth ) { return $method( $m ) === $cur_meth; } ) );
 	$prev_m = count( $same ) > 1 ? $same[ count( $same ) - 2 ] : null;
 	$prev = $prev_m ? $hist[ $prev_m ] : null;
 	$chg = function ( $now, $before ) {
-		if ( ! $before ) return 'baseline';
+		if ( ! $before ) return 'Baseline';
 		$p = ( $now - $before ) / $before * 100;
 		return ( $p > 0 ? '+' : '' ) . number_format( $p, 1 ) . '%';
 	};
@@ -710,26 +744,46 @@ function hcc_sc_cost_index() {
 		$p = ( $prev && isset( $prev['cities'][ $k ] ) ) ? $prev['cities'][ $k ] : null;
 		$rows[] = array( esc_html( $l ), hcc_pkr( $c['grey'] ), esc_html( $chg( $c['grey'], $p ? $p['grey'] : 0 ) ), hcc_pkr( $c['complete'] ), esc_html( $chg( $c['complete'], $p ? $p['complete'] : 0 ) ) );
 	}
-	$label = date_i18n( 'F Y', strtotime( $cur_m . '-01' ) );
-	$out = '<h2>City-wise construction cost — ' . esc_html( $label ) . '</h2>';
-	$out .= hcc_table( array( 'City', 'Grey / sq ft', 'MoM', 'Complete / sq ft', 'MoM' ), $rows );
-	$r = $cur['rates'];
-	$out .= '<h2>Material rates in this edition</h2>' . hcc_table( array( 'Material', 'Rate', 'MoM' ), array(
-		array( 'Cement (50 kg bag)', 'PKR ' . number_format( $r['cement'] ), esc_html( $chg( $r['cement'], $prev ? $prev['rates']['cement'] : 0 ) ) ),
-		array( 'Steel (per kg)', 'PKR ' . number_format( $r['steel'] ), esc_html( $chg( $r['steel'], $prev ? $prev['rates']['steel'] : 0 ) ) ),
-		array( 'Bricks (per 1,000)', 'PKR ' . number_format( $r['bricksPer1000'] ), esc_html( $chg( $r['bricksPer1000'], $prev ? $prev['rates']['bricksPer1000'] : 0 ) ) ),
+	$human = function ( $m ) { return date_i18n( 'F Y', strtotime( $m . '-01 12:00:00' ) ); };
+	$change = $prev_m ? 'Change since ' . $human( $prev_m ) : 'Monthly change';
+	$out = '<h2>City-wise construction cost — ' . esc_html( $human( $cur_m ) ) . '</h2>';
+	$out .= hcc_table( array( 'City', 'Grey / sq ft', $change, 'Complete / sq ft', $change ), $rows );
+	$out .= '<p class="hint">' . ( $prev_m
+		? 'Both editions use the same calculation method, so the change shown comes from the rates, not from the method.'
+		: 'This edition is a new baseline: ' . ( count( $months ) > 1 ? 'the calculation method changed, so it is not compared with earlier months.' : 'it is the first one.' ) . ' The monthly change starts with the next edition.' ) . '</p>';
+	$day = function ( $d ) { return date_i18n( 'j F Y', strtotime( $d . ' 12:00:00' ) ); };
+	$row = function ( $label, $path, $date ) use ( $cur, $prev, $chg ) {
+		$get = function ( $s ) use ( $path ) {
+			foreach ( $path as $p ) { if ( ! is_array( $s ) || ! isset( $s[ $p ] ) ) return 0; $s = $s[ $p ]; }
+			return (float) $s;
+		};
+		return array( $label, 'PKR ' . number_format( $get( $cur ) ), esc_html( $date ), esc_html( $chg( $get( $cur ), $get( $prev ) ) ) );
+	};
+	$cement_date = $day( isset( $cur['cement_date'] ) ? $cur['cement_date'] : $cur['rates_date'] );
+	$steel_date = $day( isset( $cur['steel_date'] ) ? $cur['steel_date'] : $cur['rates_date'] );
+	$survey = isset( $cur['materials_month'] ) ? $cur['materials_month'] : hcc_city_materials_month();
+	$out .= '<h2>Material rates in this edition</h2>' . hcc_table( array( 'Material', 'Rate', 'Price date', $change ), array(
+		$row( 'Cement, national average (50 kg bag)', array( 'rates', 'cement' ), $cement_date ),
+		$row( 'Cement, Lahore (50 kg bag)', array( 'city_cement', 'lahore' ), $cement_date ),
+		$row( 'Steel (per kg)', array( 'rates', 'steel' ), $steel_date ),
+		$row( 'Bricks, Lahore (per 1,000)', array( 'city_materials', 'lahore', 'bricksPer1000' ), $survey ),
+		$row( 'Sand, Lahore (per cft)', array( 'city_materials', 'lahore', 'sand' ), $survey ),
+		$row( 'Crush, Lahore (per cft)', array( 'city_materials', 'lahore', 'crush' ), $survey ),
 	) );
-	$out .= '<p class="hint">Edition: ' . esc_html( $label ) . ' · rates dated ' . esc_html( date_i18n( 'j F Y', strtotime( $cur['rates_date'] ) ) ) . ( $prev_m ? ' · compared with ' . esc_html( date_i18n( 'F Y', strtotime( $prev_m . '-01' ) ) ) : ( count( $months ) > 1 ? ' · new baseline: the calculation method was updated (see the <a href="' . esc_url( home_url( '/methodology/' ) ) . '">methodology</a>), so month-on-month change restarts from this edition' : ' · first edition (baseline) — month-on-month change starts next month' ) ) . '.</p>';
+	$out .= '<p class="hint">Every city has its own cement, bricks, sand and crush price; Lahore is shown as the example. Edition: ' . esc_html( $human( $cur_m ) ) . ', rates reviewed ' . esc_html( $day( $cur['rates_date'] ) ) . '.</p>';
 	if ( count( $months ) > 1 ) {
-		$out .= '<h2>Index history</h2>';
+		$names = hcc_index_methods();
+		$out .= '<h2>Index history (complete house, per sq ft)</h2><p>Compare only months that have the same method number. A jump between two methods is not a market price change.</p>';
 		$hrows = array();
+		$used = array();
 		foreach ( array_reverse( $months ) as $m ) {
-			$old_method = ( isset( $hist[ $m ]['method'] ) ? (int) $hist[ $m ]['method'] : 1 ) !== $cur_meth;
-			$hrows[] = array( esc_html( date_i18n( 'F Y', strtotime( $m . '-01' ) ) ) . ( $old_method ? ' (earlier method)' : '' ), hcc_pkr( $hist[ $m ]['cities']['lahore']['complete'] ), hcc_pkr( $hist[ $m ]['cities']['karachi']['complete'] ), hcc_pkr( $hist[ $m ]['cities']['islamabad']['complete'] ) );
+			$n = $method( $m );
+			$used[ $n ] = '<li><strong>Method ' . $n . ':</strong> ' . esc_html( isset( $names[ $n ] ) ? $names[ $n ] : 'updated formula' ) . '</li>';
+			$hrows[] = array( esc_html( $human( $m ) ), (string) $n, hcc_pkr( $hist[ $m ]['cities']['lahore']['complete'] ), hcc_pkr( $hist[ $m ]['cities']['karachi']['complete'] ), hcc_pkr( $hist[ $m ]['cities']['islamabad']['complete'] ) );
 		}
-		$out .= hcc_table( array( 'Month', 'Lahore', 'Karachi', 'Islamabad' ), $hrows );
+		$out .= hcc_table( array( 'Month', 'Method', 'Lahore', 'Karachi', 'Islamabad' ), $hrows ) . '<ul>' . implode( '', $used ) . '</ul>';
 	}
-	return $out;
+	return $out . hcc_index_method_change_html();
 }
 add_shortcode( 'hcc_cost_index', 'hcc_sc_cost_index' );
 

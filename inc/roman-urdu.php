@@ -163,13 +163,13 @@ function hcc_roman_urdu_answer( $key ) {
 			}
 			$items[] = 'Khareedne se pehle 2 se 3 dealers se aaj ka rate zaroor poochein.';
 			return array(
-				'lead' => 'Aaj cement ki ek bori (50 kg) taqreeban ' . hcc_ru_pkr( $r['cement'] ) . ' ki hai, mulk bhar ki ausat (rates ' . hcc_rates_date_human() . ').',
+				'lead' => 'Aaj cement ki ek bori (50 kg) taqreeban ' . hcc_ru_pkr( $r['cement'] ) . ' ki hai, mulk bhar ki ausat (rates ' . hcc_material_date_human( 'cement' ) . ').',
 				'items' => $items,
 			);
 		case 'steel-saria-rate-today':
 			$k5 = hcc_estimate( 1125, 1, 'grey' )['qty']['steelKg']; $k10 = hcc_estimate( 2250, 2, 'grey' )['qty']['steelKg'];
 			return array(
-				'lead' => 'Aaj sariya (Grade 60) taqreeban ' . hcc_ru_pkr( $r['steel'] ) . ' per kg hai, yani ' . hcc_ru_pkr( $r['steel'] * 40 ) . ' per man aur ' . hcc_ru_pkr( $r['steel'] * 1000 ) . ' per ton (rates ' . hcc_rates_date_human() . ').',
+				'lead' => 'Aaj sariya (Grade 60) taqreeban ' . hcc_ru_pkr( $r['steel'] ) . ' per kg hai, yani ' . hcc_ru_pkr( $r['steel'] * 40 ) . ' per man aur ' . hcc_ru_pkr( $r['steel'] * 1000 ) . ' per ton (rates ' . hcc_material_date_human( 'steel' ) . ').',
 				'items' => array(
 					'5 marla single storey ghar mein taqreeban ' . number_format( round( $k5 ) ) . ' kg sariya lagta hai, aur 10 marla double storey mein ' . number_format( round( $k10 ) ) . ' kg.',
 					'Sariya PKR 10 per kg mehnga ho to 5 marla ka kharcha taqreeban ' . hcc_ru_pkr( $k5 * 10 ) . ' barhta hai.',

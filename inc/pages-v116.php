@@ -162,6 +162,21 @@ function hcc_sc_city_labour( $atts ) {
 }
 add_shortcode( 'hcc_city_labour', 'hcc_sc_city_labour' );
 
+/**
+ * v1.19.1 — cities where the survey price of sand and crush is under half of
+ * Lahore's (Hyderabad: PKR 29 and 49 per cft). The price is what the bureau
+ * reports, so it is used, with a plain warning to check it locally.
+ */
+function hcc_low_aggregate_note( $only = '' ) {
+	$all = hcc_city_material_rates();
+	$names = array();
+	foreach ( hcc_city_labels() as $k => $l ) {
+		if ( ( $only && $only !== $k ) || ! isset( $all[ $k ] ) ) continue;
+		if ( $all[ $k ]['sand'] < $all['lahore']['sand'] / 2 && $all[ $k ]['crush'] < $all['lahore']['crush'] / 2 ) $names[] = $l;
+	}
+	return $names ? ' Sand and crush in ' . implode( ' and ', $names ) . ' are far cheaper in the bureau\'s survey than in the other cities; ask a local dealer for the delivered price before you budget.' : '';
+}
+
 /** [hcc_city_labour_table] — every city: cement per bag and labour per sq ft. */
 function hcc_sc_city_labour_table() {
 	$rows = array();
@@ -172,7 +187,7 @@ function hcc_sc_city_labour_table() {
 		$rows[] = array( $name, 'PKR&nbsp;' . number_format( $m['cement'] ), 'PKR&nbsp;' . number_format( $m['bricksPer1000'] ), 'PKR&nbsp;' . number_format( $m['sand'] ), 'PKR&nbsp;' . number_format( $m['crush'] ), 'PKR&nbsp;' . number_format( $lab['standard'] ), 'PKR&nbsp;' . number_format( $lab['finish'] ) );
 	}
 	return hcc_table( array( 'City', 'Cement / bag', 'Bricks / 1,000', 'Sand / cft', 'Crush / cft', 'Grey labour / sq ft', 'Finishing labour / sq ft' ), $rows )
-		. '<p class="hint">Standard quality, labour only (theka labour). Cement prices follow the Pakistan Bureau of Statistics weekly city prices; bricks, sand and crush follow its monthly city survey (' . esc_html( hcc_city_materials_month() ) . '). Rates last updated ' . esc_html( hcc_rates_date_human() ) . '.</p>';
+		. '<p class="hint">Standard quality, labour only (theka labour). Cement prices follow the Pakistan Bureau of Statistics weekly city prices; bricks, sand and crush follow its monthly city survey (' . esc_html( hcc_city_materials_month() ) . '), and cement prices are from ' . esc_html( hcc_material_date_human( 'cement' ) ) . '.' . esc_html( hcc_low_aggregate_note() ) . '</p>';
 }
 add_shortcode( 'hcc_city_labour_table', 'hcc_sc_city_labour_table' );
 

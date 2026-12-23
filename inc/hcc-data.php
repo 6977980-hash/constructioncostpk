@@ -34,6 +34,36 @@ function hcc_rates_month() {
 function hcc_rates_date_human() {
 	return date_i18n( 'j F Y', strtotime( hcc_rates_date() . ' 12:00:00' ) );
 }
+/**
+ * v1.19.1 — date of the price data behind one material (Y-m-d). Cement: the
+ * Customizer date, else the newest dated city row; steel: the Customizer date.
+ * Anything without its own date uses the rates review date.
+ */
+function hcc_material_date( $k ) {
+	$ok = function ( $d ) { return is_string( $d ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ); };
+	$own = in_array( $k, array( 'cement', 'steel' ), true ) ? hcc_opt( 'date_' . $k ) : '';
+	if ( $ok( $own ) ) return $own;
+	if ( 'cement' === $k ) {
+		$dates = array_filter( array_column( hcc_city_cement_rates(), 'date' ), $ok );
+		if ( $dates ) return max( $dates );
+	}
+	return hcc_rates_date();
+}
+function hcc_material_date_human( $k ) {
+	return date_i18n( 'j F Y', strtotime( hcc_material_date( $k ) . ' 12:00:00' ) );
+}
+/** One line that says how old each price is: they come from different sources on different days. */
+function hcc_price_dates_text() {
+	return 'Cement prices are from ' . hcc_material_date_human( 'cement' ) . ', steel from ' . hcc_material_date_human( 'steel' ) . ', and the city prices of bricks, sand and crush from the Pakistan Bureau of Statistics survey for ' . hcc_city_materials_month() . '.';
+}
+/**
+ * v1.19.1 — month (Y-m) of the current cost index edition: the month of the
+ * rates, never later than today. A new month therefore starts only when its
+ * rates are entered, not when the calendar turns over with last month's rates.
+ */
+function hcc_index_month() {
+	return min( substr( hcc_rates_date(), 0, 7 ), gmdate( 'Y-m' ) );
+}
 
 function hcc_social_profiles() {
 	$out = array();
@@ -332,10 +362,10 @@ function hcc_seo_meta_map() {
 		),
 		'steel-saria-rate-today' => array(
 			'title' => 'Sariya Rate Today: PKR ' . number_format( hcc_default_calc_rates()['steel'] ) . '/Kg, ' . number_format( hcc_default_calc_rates()['steel'] * 50 ) . ' per 50 Kg, ' . number_format( hcc_default_calc_rates()['steel'] * 40 ) . ' per Man (' . hcc_rates_month() . ')',
-			'desc'  => 'Aaj ka sariya rate: PKR ' . number_format( hcc_default_calc_rates()['steel'] ) . ' per kg, PKR ' . number_format( hcc_default_calc_rates()['steel'] * 40 ) . ' per man (40 kg), PKR ' . number_format( hcc_default_calc_rates()['steel'] * 50 ) . ' per 50 kg, PKR ' . number_format( hcc_default_calc_rates()['steel'] * 1000 ) . ' per ton. 3, 4, 5 sut rate per foot & per 40 ft bar (Grade 60, ' . hcc_rates_date_human() . ').',
+			'desc'  => 'Aaj ka sariya rate: PKR ' . number_format( hcc_default_calc_rates()['steel'] ) . ' per kg, PKR ' . number_format( hcc_default_calc_rates()['steel'] * 40 ) . ' per man (40 kg), PKR ' . number_format( hcc_default_calc_rates()['steel'] * 50 ) . ' per 50 kg, PKR ' . number_format( hcc_default_calc_rates()['steel'] * 1000 ) . ' per ton. 3, 4, 5 sut rate per foot & per 40 ft bar (Grade 60, ' . hcc_material_date_human( 'steel' ) . ').',
 		),
 		'pakistan-construction-cost-index' => array(
-			'title' => 'Pakistan Construction Cost Index ' . date_i18n( 'F Y' ) . ' (City-wise)',
+			'title' => 'Pakistan Construction Cost Index ' . date_i18n( 'F Y', strtotime( hcc_index_month() . '-01 12:00:00' ) ) . ' (City-wise)',
 			'desc'  => 'Monthly ConstructionCostPK index: city-wise cost per sq ft for grey structure and complete houses in Pakistan, cement and steel rates, monthly change.',
 		),
 		'methodology' => array(
