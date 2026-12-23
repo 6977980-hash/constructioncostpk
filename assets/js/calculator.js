@@ -633,7 +633,7 @@
     addQty("Crush / Bajri", Math.round(result.qty.crushCft).toLocaleString("en-US") + " cft");
     if (result.basementArea > 0) {
       var bn = document.createElement("tr");
-      bn.innerHTML = '<td colspan="2" class="hint">These quantities include the basement. Its material and labour cost is in the \u201cBasement Construction (extra)\u201d line above, so the cement, steel, bricks and sand lines there are for the floors above ground only.</td>';
+      bn.innerHTML = '<td colspan="2" class="hint">These quantities include the basement. Its material and labour cost is in the \u201cBasement Construction (extra)\u201d line above, so the cement, steel, bricks and sand lines there are for the floors above ground only. The purchase cost of these quantities (as in the material list) can differ from the \u201cEstimated Material Cost\u201d total, which uses a fixed material and labour split for the basement. The grand total is the same.</td>';
       qtyBody.appendChild(bn);
     }
     if (inputs.constructionType !== "grey") {
@@ -810,7 +810,7 @@
     if (inputs.constructionType !== "grey") lines.push("6. Tiles / farsh: takreeban " + intStr(roundUp(result.totalArea * 1.05, 10)) + " sq ft (5% wastage samait)");
     lines.push("");
     lines.push("Ret aur bajri ka kharcha: " + (toLacCroreLabel(it.sandCrush) || formatPKR(it.sandCrush)).replace("≈ ", "≈ PKR "));
-    if (bf > 1) lines.push("Basement ka material bhi upar ki miqdaar aur kharche mein shamil hai.");
+    if (bf > 1) lines.push("Basement ka material bhi upar ki miqdaar aur kharche mein shamil hai. Yeh kharcha miqdaar x rate se nikala gaya hai, is liye calculator ke \"Estimated Material Cost\" se mukhtalif ho sakta hai, kyun ke wahan basement ke material aur mazdoori ka hissa fixed hai. Kul kharcha (grand total) wohi rehta hai.");
     lines.push("Ye andaza hai" + (rd ? " (rates " + rd + ")" : "") + ". Asal miqdaar naqshe aur design par depend karti hai.");
     lines.push("Apna hisaab yahan lagayein: " + shareUrl(inputs));
     return lines.join("\n");
