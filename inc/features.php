@@ -211,6 +211,8 @@ function hcc_calc_js_config() {
 		'ratesDate' => hcc_rates_date_human(),
 		// v1.16.0: each city's cement price per bag, and its labour-only rates.
 		'cityCement' => array_map( function ( $c ) { return (float) $c['rate']; }, hcc_city_cement_rates() ),
+		// v1.19.0: each city's bricks, sand and crush prices.
+		'cityMaterials' => hcc_city_material_rates(),
 		'cityCementSrc' => array_map( function ( $c ) { return $c['own'] ? trim( $c['source'] . ( $c['date'] ? ', ' . date_i18n( 'j M Y', strtotime( $c['date'] . ' 12:00:00' ) ) : '' ) ) : 'PBS city price gap'; }, hcc_city_cement_rates() ),
 	);
 }

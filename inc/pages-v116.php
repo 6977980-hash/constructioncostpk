@@ -152,23 +152,27 @@ function hcc_sc_city_labour( $atts ) {
 	if ( $cm ) {
 		$rows[] = array( 'Cement (50 kg bag)', 'PKR&nbsp;' . number_format( $cm['rate'] ) . ' / bag' );
 	}
+	$m = hcc_city_default_rates( $c );
+	$rows[] = array( 'Bricks (first class)', 'PKR&nbsp;' . number_format( $m['bricksPer1000'] ) . ' / 1,000' );
+	$rows[] = array( 'Sand', 'PKR&nbsp;' . number_format( $m['sand'] ) . ' / cft' );
+	$rows[] = array( 'Crush / bajri', 'PKR&nbsp;' . number_format( $m['crush'] ) . ' / cft' );
 	$src = $cm && $cm['own'] ? esc_html( $cm['source'] ) . ( $cm['date'] ? ', ' . esc_html( date_i18n( 'j F Y', strtotime( $cm['date'] . ' 12:00:00' ) ) ) : '' ) : 'our planning rate adjusted by the gap between ' . esc_html( $labels[ $c ] ) . ' and the national average in Pakistan Bureau of Statistics weekly city prices';
 	return hcc_table( array( esc_html( $labels[ $c ] ) . ' rate', 'Rate (' . esc_html( hcc_year() ) . ')' ), $rows )
-		. '<p class="hint">Labour-only rates per sq ft of covered area: you buy the material and the thekedar supplies the labour. Cement: ' . $src . '. The calculator above uses these rates when you pick ' . esc_html( $labels[ $c ] ) . '.</p>';
+		. '<p class="hint">Labour-only rates per sq ft of covered area: you buy the material and the thekedar supplies the labour. Cement: ' . $src . '. Bricks, sand and crush: Pakistan Bureau of Statistics city survey, ' . esc_html( hcc_city_materials_month() ) . '. The calculator above uses these rates when you pick ' . esc_html( $labels[ $c ] ) . '.</p>';
 }
 add_shortcode( 'hcc_city_labour', 'hcc_sc_city_labour' );
 
 /** [hcc_city_labour_table] — every city: cement per bag and labour per sq ft. */
 function hcc_sc_city_labour_table() {
-	$cem = hcc_city_cement_rates();
 	$rows = array();
 	foreach ( hcc_city_labels() as $k => $l ) {
 		$lab = hcc_city_labour_rates( $k );
+		$m = hcc_city_default_rates( $k );
 		$name = in_array( $k, hcc_city_page_cities(), true ) && hcc_page_exists( hcc_city_page_slug( $k ) ) ? '<a href="' . esc_url( hcc_page_url( hcc_city_page_slug( $k ) ) ) . '">' . esc_html( $l ) . '</a>' : esc_html( $l );
-		$rows[] = array( $name, isset( $cem[ $k ] ) ? 'PKR&nbsp;' . number_format( $cem[ $k ]['rate'] ) : '—', 'PKR&nbsp;' . number_format( $lab['standard'] ), 'PKR&nbsp;' . number_format( $lab['finish'] ) );
+		$rows[] = array( $name, 'PKR&nbsp;' . number_format( $m['cement'] ), 'PKR&nbsp;' . number_format( $m['bricksPer1000'] ), 'PKR&nbsp;' . number_format( $m['sand'] ), 'PKR&nbsp;' . number_format( $m['crush'] ), 'PKR&nbsp;' . number_format( $lab['standard'] ), 'PKR&nbsp;' . number_format( $lab['finish'] ) );
 	}
-	return hcc_table( array( 'City', 'Cement / bag', 'Grey labour / sq ft', 'Finishing labour / sq ft' ), $rows )
-		. '<p class="hint">Standard quality, labour only (theka labour). Cement prices follow the Pakistan Bureau of Statistics weekly city prices; rates last updated ' . esc_html( hcc_rates_date_human() ) . '.</p>';
+	return hcc_table( array( 'City', 'Cement / bag', 'Bricks / 1,000', 'Sand / cft', 'Crush / cft', 'Grey labour / sq ft', 'Finishing labour / sq ft' ), $rows )
+		. '<p class="hint">Standard quality, labour only (theka labour). Cement prices follow the Pakistan Bureau of Statistics weekly city prices; bricks, sand and crush follow its monthly city survey (' . esc_html( hcc_city_materials_month() ) . '). Rates last updated ' . esc_html( hcc_rates_date_human() ) . '.</p>';
 }
 add_shortcode( 'hcc_city_labour_table', 'hcc_sc_city_labour_table' );
 
@@ -211,8 +215,8 @@ function hcc_v116_page_definitions() {
 <h2>{$L} construction rates per sq ft</h2>
 [hcc_city_rates city="{$c}"]
 
-<h2>Labour rate and cement price in {$L}</h2>
-<p>Most owners in {$L} either give the whole job to a contractor or hire a thekedar for labour only and buy the material themselves. The table shows the labour-only rate we use for {$L} and the city's cement price, which is {$cem_vs} the national average of PKR {$nat_fmt} per bag.</p>
+<h2>Labour rate and material prices in {$L}</h2>
+<p>Most owners in {$L} either give the whole job to a contractor or hire a thekedar for labour only and buy the material themselves. The table shows the labour-only rate and the city's own material prices we use for {$L}. Its cement price is {$cem_vs} the national average of PKR {$nat_fmt} per bag.</p>
 [hcc_city_labour city="{$c}"]
 
 <h2>What do common {$L} plot sizes cost?</h2>

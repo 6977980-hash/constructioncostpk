@@ -38,6 +38,8 @@ function hcc_v18_page_definitions() {
 	$e3['i3060_fmt'] = hcc_format_pkr( hcc_estimate( 1800, 2, 'complete', 'standard', 'islamabad' )['grandTotal'] );
 	$e3['bricks_fmt'] = number_format( $r['bricksPer1000'] );
 	$e4['extra_covered'] = number_format( hcc_suggest_covered_area( 1125, 1 ) - hcc_suggest_covered_area( 900, 1 ) );
+	$lah_bricks = number_format( hcc_city_default_rates( 'lahore' )['bricksPer1000'] );
+	$cm_month = esc_html( hcc_city_materials_month() );
 	$y = hcc_year();
 	// How much cheaper smaller Punjab cities are than Lahore, from the engine.
 	$lr = hcc_rate_per_sqft( 'complete', 'lahore' );
@@ -148,8 +150,8 @@ HTML
 <h2>Lahore construction rates per sq ft</h2>
 [hcc_city_rates city="lahore"]
 
-<h2>Labour rate and cement price in Lahore</h2>
-<p>Hiring a thekedar for labour only and buying the material yourself? These are the labour rates per sq ft and the cement price we use for Lahore.</p>
+<h2>Labour rate and material prices in Lahore</h2>
+<p>Hiring a thekedar for labour only and buying the material yourself? These are the labour rates per sq ft and the material prices we use for Lahore.</p>
 [hcc_city_labour city="lahore"]
 
 <h2>What do common Lahore plot sizes cost?</h2>
@@ -162,8 +164,8 @@ HTML
 <h2>What makes Lahore construction cost different?</h2>
 <ul>
 <li><strong>Society rules add cost:</strong> DHA and Bahria require approved drawings, specific boundary wall designs and completion inspections, and some charge for water/sewer connections separately.</li>
-<li><strong>Material prices:</strong> steel from Lahore mills keeps steel transport short, but cement in Lahore ({$cemrate('lahore')} per bag in Pakistan Bureau of Statistics weekly city prices) is {$cem_cmp('lahore')} the national average of {$cem_nat}. The calculator uses Lahore's own cement price. Lahore is our base city for labour (factor 1.00).</li>
-<li><strong>Labour demand is high:</strong> skilled masons and tile fixers in Lahore charge more than in Gujranwala, Sargodha or Multan, which is why smaller Punjab cities such as Gujranwala, Sargodha and Multan come out about {$punjab_cheaper} cheaper per sq ft for a complete house.</li>
+<li><strong>Material prices:</strong> steel from Lahore mills keeps steel transport short, but cement in Lahore ({$cemrate('lahore')} per bag in Pakistan Bureau of Statistics weekly city prices) is {$cem_cmp('lahore')} the national average of {$cem_nat}. First-class bricks cost about PKR {$lah_bricks} per 1,000 in Lahore, among the higher prices in the bureau's city survey. The calculator uses Lahore's own cement, bricks, sand and crush prices. Lahore is our base city for labour (factor 1.00).</li>
+<li><strong>Labour demand is high:</strong> skilled masons and tile fixers in Lahore charge more than in Gujranwala, Sargodha or Multan, which is one reason smaller Punjab cities such as Gujranwala, Sargodha and Multan come out about {$punjab_cheaper} cheaper per sq ft for a complete house.</li>
 <li><strong>Water table and soil:</strong> in low-lying parts of the city, plan damp-proofing and plinth height carefully — the cost is small compared with repairing rising damp later.</li>
 </ul>
 <p>Compare Lahore with other cities in the <a href="{$u('construction-cost-by-city')}">city-by-city cost table</a>, see <a href="{$u('construction-cost-karachi')}">Karachi building costs</a> and <a href="{$u('construction-cost-islamabad')}">Islamabad per sq ft rates</a>, or use the <a href="{$home}">main calculator</a>.</p>
@@ -183,7 +185,7 @@ HTML
 <h2>Karachi construction rates per sq ft</h2>
 [hcc_city_rates city="karachi"]
 
-<h2>Labour rate and cement price in Karachi</h2>
+<h2>Labour rate and material prices in Karachi</h2>
 [hcc_city_labour city="karachi"]
 
 <h2>What do Karachi plot sizes cost to build?</h2>
@@ -221,7 +223,7 @@ HTML
 <h2>Islamabad construction rates per sq ft</h2>
 [hcc_city_rates city="islamabad"]
 
-<h2>Labour rate and cement price in Islamabad</h2>
+<h2>Labour rate and material prices in Islamabad</h2>
 [hcc_city_labour city="islamabad"]
 
 <h2>What do Islamabad plot sizes cost to build?</h2>
@@ -344,7 +346,7 @@ HTML
 	$defs['construction-cost-by-city'] = array(
 		'title' => 'Construction Cost by City in Pakistan (2026)',
 		'content' => <<<HTML
-<p class="quick-answer-box"><strong>Quick answer:</strong> in {$y}, standard-quality complete house construction costs about {$cityrate('islamabad')} per sq ft in Islamabad, {$cityrate('lahore')} in Lahore and {$cityrate('karachi')} in Karachi, and less in smaller cities such as Multan and Peshawar. Differences come from each city's labour rates and its own cement price.</p>
+<p class="quick-answer-box"><strong>Quick answer:</strong> in {$y}, standard-quality complete house construction costs about {$cityrate('islamabad')} per sq ft in Islamabad, {$cityrate('lahore')} in Lahore and {$cityrate('karachi')} in Karachi, and less in smaller cities such as Multan and Peshawar. Differences come from each city's labour rates and its own cement, bricks, sand and crush prices.</p>
 <h2>Cost per sq ft in every city</h2>
 [hcc_city_table]
 <h2>Labour rate and cement price by city</h2>
@@ -360,7 +362,7 @@ HTML
 	$defs['construction-material-rates'] = array(
 		'title' => 'Construction Material Rates in Pakistan (2026)',
 		'content' => <<<HTML
-<p class="quick-answer-box"><strong>Quick answer:</strong> our calculator currently uses PKR {$cement_rate} per cement bag, PKR {$steel_rate} per kg of steel, PKR {$e3['bricks_fmt']} per 1,000 bricks, PKR {$r['sand']} per cft of sand and PKR {$r['crush']} per cft of crush. Every rate is editable in the calculator.</p>
+<p class="quick-answer-box"><strong>Quick answer:</strong> our calculator currently uses PKR {$cement_rate} per cement bag, PKR {$steel_rate} per kg of steel, PKR {$e3['bricks_fmt']} per 1,000 bricks, PKR {$r['sand']} per cft of sand and PKR {$r['crush']} per cft of crush as national planning rates; a chosen city uses its own cement, bricks, sand and crush prices. Every rate is editable in the calculator.</p>
 <h2>Current material rates</h2>
 [hcc_material_rates]
 <h2>Material guides</h2>
@@ -378,7 +380,7 @@ HTML
 <h2>1. Covered area</h2>
 <p>If you don't enter covered area, the calculator suggests one from the plot size and number of storeys using typical ground-coverage ratios, multiplied by the number of storeys: 85% for plots up to 1,125 sq ft (5 Marla), 75% from 1,575 to 2,250 sq ft (7 to 10 Marla), 65% at 4,500 sq ft (1 Kanal) and 55% from 9,000 sq ft (2 Kanal). Between those sizes the ratio changes smoothly, so a bigger plot never gets less covered area than a smaller one.</p>
 <h2>2. Grey structure</h2>
-<p><strong>Quantity</strong> = covered area × quantity per sq ft × quality factor × design factor × storey factor. <strong>Materials</strong> = quantity × material rate × city material factor; cement instead uses the city's own price per bag from the Pakistan Bureau of Statistics weekly retail prices (since December 2026). <strong>Labour</strong> = covered area × structure labour rate × city factor × storey factor × design labour factor. The storey factor adds 3% per extra storey. The city material factor applies only 35% of the city factor, because materials vary less between cities than labour does, and it is applied only to our default rates: a rate you type in yourself is used exactly as entered. A basement costs 45% more per sq ft than the grey structure above it; its area is added to the material quantities, to the finishing area and to the area used for cost per sq ft.</p>
+<p><strong>Quantity</strong> = covered area × quantity per sq ft × quality factor × design factor × storey factor. <strong>Materials</strong> = quantity × material rate × city material factor; cement instead uses the city's own price per bag from the Pakistan Bureau of Statistics weekly retail prices, and bricks, sand and crush use the city's own prices from the bureau's monthly construction survey ({$cm_month}). "Other city" has no survey price, so it uses our national rates × the city material factor. <strong>Labour</strong> = covered area × structure labour rate × city factor × storey factor × design labour factor. The storey factor adds 3% per extra storey. The city material factor applies only 35% of the city factor, because materials vary less between cities than labour does, and it is applied only to our default rates: a rate you type in yourself is used exactly as entered. A basement costs 45% more per sq ft than the grey structure above it; its area is added to the material quantities, to the finishing area and to the area used for cost per sq ft.</p>
 <h2>3. Finishing and turnkey</h2>
 <p>Finishing = covered area (plus any basement) × finishing rate for the chosen quality, split into material (tiles 30%, woodwork 20%, plumbing 16%, electrical 15%, paint 12%, misc. 7%) and labour. Extra bathrooms beyond one per two bedrooms, and extra kitchens, are added at a fixed cost per room. Turnkey adds a per-sq-ft fit-out allowance (cabinets, wardrobes, fixtures).</p>
 <h2>4. Optional extras</h2>
@@ -403,7 +405,7 @@ HTML
 <p class="quick-answer-box"><strong>What this is:</strong> ConstructionCostPK's monthly snapshot of house construction cost per sq ft in 11 Pakistani cities, with the cement, steel and brick rates behind it and the change from the previous month. It is recalculated with the same engine as our calculator every time the default rates are updated.</p>
 [hcc_cost_index]
 <h2>How the index is calculated</h2>
-<p>Each figure is the cost per sq ft of a 1,000 sq ft single storey house at standard quality and typical design, using the default material rates of that month, each city's own cement price and each city's labour factor. See the full <a href="{$u('methodology')}">methodology</a>. You may quote these figures with a link to this page as the source.</p>
+<p>Each figure is the cost per sq ft of a 1,000 sq ft single storey house at standard quality and typical design, using the default material rates of that month, each city's own cement, bricks, sand and crush prices and each city's labour factor. See the full <a href="{$u('methodology')}">methodology</a>. You may quote these figures with a link to this page as the source.</p>
 HTML
 	);
 

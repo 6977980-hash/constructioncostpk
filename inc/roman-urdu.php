@@ -71,18 +71,19 @@ function hcc_roman_urdu_answer( $key ) {
 		$city = substr( $key, 18 );
 		$L = $labels[ $city ];
 		$lab = hcc_city_labour_rates( $city );
+		$m = hcc_city_default_rates( $city );
 		$diff = ( 1 - hcc_rate_per_sqft( 'complete', $city ) / hcc_rate_per_sqft( 'complete', 'lahore' ) ) * 100;
 		$items = array(
 			'Sirf labour (theka) ka rate: grey structure ' . hcc_ru_pkr( $lab['standard'] ) . ' per sq ft (economy ' . hcc_ru_pkr( $lab['economy'] ) . ', premium ' . hcc_ru_pkr( $lab['premium'] ) . '), aur finishing ki mazdoori ' . hcc_ru_pkr( $lab['finish'] ) . ' per sq ft.',
-			$L . ' mein cement ki bori taqreeban ' . hcc_ru_pkr( hcc_city_cement_rate( $city ) ) . ' ki hai (PBS ki haftawar shehar-war qeemat ke mutabiq).',
+			$L . ' mein cement ki bori taqreeban ' . hcc_ru_pkr( hcc_city_cement_rate( $city ) ) . ' ki hai (PBS ki haftawar shehar-war qeemat ke mutabiq). Eenten ' . hcc_ru_pkr( $m['bricksPer1000'] ) . ' per hazar, ret ' . hcc_ru_pkr( $m['sand'] ) . ' aur bajri ' . hcc_ru_pkr( $m['crush'] ) . ' per cft hain (PBS survey, ' . hcc_city_materials_month() . ').',
 			'5 marla single storey mukammal ghar: ' . hcc_ru_lakh( hcc_estimate( 1125, 1, 'complete', 'standard', $city )['grandTotal'] ) . '; 10 marla double storey: ' . hcc_ru_lakh( hcc_estimate( 2250, 2, 'complete', 'standard', $city )['grandTotal'] ) . '.',
 		);
 		if ( 'lahore' !== $city ) {
-			// v1.16.1: name the bigger cause of the gap (cement price or labour), not always labour.
+			// v1.19.0: name the bigger cause of the gap, local material prices or labour, from the engine.
 			$gap = hcc_rate_per_sqft( 'complete', 'lahore' ) - hcc_rate_per_sqft( 'complete', $city );
-			$bags = hcc_estimate( 0, 1, 'grey', 'standard', $city, 1000 )['qty']['cementBags'] / 1000;
-			$cem_gap = ( hcc_city_cement_rate( 'lahore' ) - hcc_city_cement_rate( $city ) ) * $bags;
-			$why = ( $gap * $cem_gap > 0 && abs( $cem_gap ) > abs( $gap ) / 2 ) ? 'zyada tar cement ki ' . ( $cem_gap > 0 ? 'sasti' : 'mehngi' ) . ' bori ki wajah se' : 'zyada tar labour ke rate ke farq ki wajah se';
+			$mat = function ( $c ) { $i = hcc_estimate( 0, 1, 'grey', 'standard', $c, 1000 )['items']; return ( $i['cement'] + $i['bricks'] + $i['sandCrush'] ) / 1000; };
+			$mat_gap = $mat( 'lahore' ) - $mat( $city );
+			$why = ( $gap * $mat_gap > 0 && abs( $mat_gap ) > abs( $gap ) / 2 ) ? 'zyada tar material (cement, eent, ret, bajri) ki ' . ( $mat_gap > 0 ? 'sasti' : 'mehngi' ) . ' qeemat ki wajah se' : 'zyada tar labour ke rate ke farq ki wajah se';
 			$items[] = $L . ' mein ghar banana Lahore se taqreeban ' . round( abs( $diff ) ) . '% ' . ( $diff >= 0 ? 'sasta' : 'mehnga' ) . ' parta hai, ' . $why . '.';
 		}
 		$items[] = $calc_line;
@@ -111,7 +112,7 @@ function hcc_roman_urdu_answer( $key ) {
 				'items' => array(
 					'5 marla single storey ka grey structure ' . hcc_ru_lakh( $g5['grandTotal'] ) . ', aur 10 marla double storey ' . hcc_ru_lakh( $g10['grandTotal'] ) . '.',
 					'Shehar ke hisaab se: ' . $rg['lo'] . ' mein ' . hcc_ru_pkr( $rg['lo_rate'] ) . ' se ' . $rg['hi'] . ' mein ' . hcc_ru_pkr( $rg['hi_rate'] ) . ' per sq ft tak.',
-					'Grey structure ke kharche mein sab se bara hissa sariye aur cement ka hai; dono ke aaj ke rates: cement ' . hcc_ru_pkr( $r['cement'] ) . ' per bori, sariya ' . hcc_ru_pkr( $r['steel'] ) . ' per kg.',
+					'Grey structure ke kharche mein sab se bara hissa sariye ka hai, phir eent, cement aur mazdoori ka; aaj ke rates: cement ' . hcc_ru_pkr( $r['cement'] ) . ' per bori, sariya ' . hcc_ru_pkr( $r['steel'] ) . ' per kg.',
 					$calc_line,
 				),
 			);
@@ -190,8 +191,8 @@ function hcc_roman_urdu_answer( $key ) {
 				'lead' => $y . ' mein mukammal ghar ka rate ' . $rg['lo'] . ' mein taqreeban ' . hcc_ru_pkr( $rg['lo_rate'] ) . ' se ' . $rg['hi'] . ' mein ' . hcc_ru_pkr( $rg['hi_rate'] ) . ' per sq ft tak hai (standard quality).',
 				'items' => array(
 					'Lahore ' . hcc_ru_pkr( hcc_rate_per_sqft( 'complete', 'lahore' ) ) . ', Karachi ' . hcc_ru_pkr( hcc_rate_per_sqft( 'complete', 'karachi' ) ) . ', Rawalpindi ' . hcc_ru_pkr( hcc_rate_per_sqft( 'complete', 'rawalpindi' ) ) . ', Peshawar ' . hcc_ru_pkr( hcc_rate_per_sqft( 'complete', 'peshawar' ) ) . ' per sq ft.',
-					'Shehron mein farq zyada tar labour ke rate aur cement ki maqami qeemat ki wajah se hai.',
-					'Har shehar ka labour rate aur cement ki bori upar wali table mein hai.',
+					'Shehron mein farq zyada tar labour ke rate aur cement, eent, ret aur bajri ki maqami qeemat ki wajah se hai.',
+					'Har shehar ka labour rate aur material ki qeemat upar wali table mein hai.',
 				),
 			);
 	}

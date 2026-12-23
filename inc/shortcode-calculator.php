@@ -34,7 +34,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
  * (not when only a rate changes) so the cost index starts a new baseline
  * instead of reporting a methodology change as price inflation.
  */
-define( 'HCC_ENGINE_VERSION', 3 ); // v1.16.0: city cement from PBS city prices
+define( 'HCC_ENGINE_VERSION', 4 ); // v1.19.0: city bricks, sand and crush from PBS city prices (3 = city cement, v1.16.0)
 
 function hcc_base_qty_per_sqft() {
 	// v1.9.0: bricks 8 → 27 per sq ft of covered area (a 9-inch outer wall +
@@ -107,6 +107,51 @@ function hcc_city_cement_rates() {
 	}
 	return $cache;
 }
+/**
+ * v1.19.0 — bricks, sand and crush price per city, from the PBS monthly survey
+ * "Urban Inter-City Consumer Prices of Construction and Energy Items": first
+ * class bricks per 1,000, and black pit sand and bajri per 100 cft (divided by
+ * 100 here). The owner can replace a city's prices each month in the
+ * Customizer: "Lahore | 26,831 | 87 | 178". Returns
+ * city => array( 'bricksPer1000', 'sand', 'crush' ).
+ */
+function hcc_city_material_rates() {
+	static $cache = null;
+	if ( null !== $cache ) return $cache;
+	$cache = array();
+	$pbs = array( // November 2026
+		'lahore' => array( 26831, 87, 178 ), 'karachi' => array( 22000, 82, 93 ), 'islamabad' => array( 27224, 138, 165 ),
+		'rawalpindi' => array( 26694, 136, 159 ), 'faisalabad' => array( 22000, 70, 145 ), 'multan' => array( 18716, 78, 114 ),
+		'peshawar' => array( 23000, 107, 109 ), 'gujranwala' => array( 27663, 87, 160 ), 'sialkot' => array( 24000, 80, 160 ),
+		'hyderabad' => array( 15659, 29, 49 ), 'sargodha' => array( 18327, 60, 115 ),
+	);
+	foreach ( $pbs as $c => $v ) $cache[ $c ] = array( 'bricksPer1000' => (float) $v[0], 'sand' => (float) $v[1], 'crush' => (float) $v[2] );
+	foreach ( preg_split( '/\r\n|\r|\n/', (string) hcc_opt( 'market_materials' ) ) as $line ) {
+		$col = array_map( 'trim', explode( '|', wp_strip_all_tags( $line ) ) );
+		if ( count( $col ) < 4 ) continue;
+		$n = array_map( function ( $x ) { return (float) preg_replace( '/[^0-9.]/', '', $x ); }, array_slice( $col, 1, 3 ) );
+		// Skip a row with a missing or impossible price (for example a sand price typed per 100 cft).
+		if ( $n[0] < 5000 || $n[0] > 100000 || $n[1] < 10 || $n[1] > 1000 || $n[2] < 10 || $n[2] > 1000 ) continue;
+		foreach ( hcc_city_labels() as $k => $l ) {
+			if ( strtolower( $col[0] ) === strtolower( $l ) ) $cache[ $k ] = array( 'bricksPer1000' => $n[0], 'sand' => $n[1], 'crush' => $n[2] );
+		}
+	}
+	return $cache;
+}
+/** Survey month of the city bricks, sand and crush prices, for the pages. */
+function hcc_city_materials_month() {
+	return hcc_opt( 'market_materials_month' ) ?: 'November 2026';
+}
+/** The material rates the engine uses in a city when the visitor changes nothing. */
+function hcc_city_default_rates( $city ) {
+	$cf = hcc_city_factors();
+	$f = 1 + ( ( isset( $cf[ $city ] ) ? $cf[ $city ] : $cf['other'] ) - 1 ) * 0.35;
+	$out = array();
+	foreach ( hcc_default_calc_rates() as $k => $v ) $out[ $k ] = 'approvalPerMarla' === $k ? $v : $v * $f;
+	if ( hcc_city_cement_rate( $city ) > 0 ) $out['cement'] = hcc_city_cement_rate( $city );
+	$m = hcc_city_material_rates();
+	return isset( $m[ $city ] ) ? array_merge( $out, $m[ $city ] ) : $out;
+}
 /** Cement price per bag in a city (the planning rate when the city has none). */
 function hcc_city_cement_rate( $city ) {
 	$all = hcc_city_cement_rates();
@@ -128,11 +173,10 @@ function hcc_city_labour_rates( $city ) {
 function hcc_city_rates_note_html( $city ) {
 	$labels = hcc_city_labels();
 	$L = isset( $labels[ $city ] ) ? $labels[ $city ] : 'Other city';
-	$cf = hcc_city_factors();
-	// v1.16.1: 'Other city' has no PBS price; its cement is the national rate x the city material factor, as in the engine.
-	$cem = 'other' === $city ? round( hcc_default_calc_rates()['cement'] * ( 1 + ( $cf['other'] - 1 ) * 0.35 ) ) : hcc_city_cement_rate( $city );
+	// 'Other city' has no PBS prices; it uses the national rates x the city material factor, as in the engine.
+	$m = hcc_city_default_rates( $city );
 	$lab = hcc_city_labour_rates( $city );
-	return '<strong>' . esc_html( $L ) . ' rates:</strong> cement PKR ' . esc_html( number_format( $cem ) ) . '/bag · grey structure labour PKR ' . esc_html( number_format( $lab['standard'] ) ) . '/sq ft · finishing labour PKR ' . esc_html( number_format( $lab['finish'] ) ) . '/sq ft (standard quality)';
+	return '<strong>' . esc_html( $L ) . ' rates:</strong> cement PKR ' . esc_html( number_format( $m['cement'] ) ) . '/bag · bricks PKR ' . esc_html( number_format( $m['bricksPer1000'] ) ) . '/1,000 · sand PKR ' . esc_html( number_format( $m['sand'] ) ) . '/cft · crush PKR ' . esc_html( number_format( $m['crush'] ) ) . '/cft · grey structure labour PKR ' . esc_html( number_format( $lab['standard'] ) ) . '/sq ft · finishing labour PKR ' . esc_html( number_format( $lab['finish'] ) ) . '/sq ft (standard quality)';
 }
 function hcc_finish_material_split() {
 	return array( 'tiles' => 0.30, 'plumbing' => 0.16, 'electrical' => 0.15, 'paint' => 0.12, 'woodwork' => 0.20, 'misc' => 0.07 );
@@ -197,10 +241,14 @@ function hcc_compute_estimate( $in ) {
 	}
 	// City material factor only on rates left at their default value.
 	// v1.16.0: cement left at the default uses the city's own PBS price.
+	// v1.19.0: so do bricks, sand and crush.
 	$city_cement = hcc_city_cement_rate( $in['city'] );
-	$mrate = function ( $k ) use ( $rates, $defaults, $mat_city_factor, $city_cement ) {
+	$city_all = hcc_city_material_rates();
+	$city_mat = isset( $city_all[ $in['city'] ] ) ? $city_all[ $in['city'] ] : array();
+	$mrate = function ( $k ) use ( $rates, $defaults, $mat_city_factor, $city_cement, $city_mat ) {
 		if ( abs( $rates[ $k ] - $defaults[ $k ] ) >= 0.0001 ) return $rates[ $k ];
 		if ( 'cement' === $k && $city_cement > 0 ) return $city_cement;
+		if ( isset( $city_mat[ $k ] ) ) return $city_mat[ $k ];
 		return $rates[ $k ] * $mat_city_factor;
 	};
 	$base  = hcc_base_qty_per_sqft();
@@ -821,7 +869,7 @@ function house_cost_calculator_shortcode( $atts ) {
 				<legend>Material &amp; Fee Rates (Advanced)</legend>
 				<details class="advanced">
 					<summary>Customize construction material rates Pakistan <?php echo esc_html( hcc_year() ); ?> for your local market</summary>
-					<p class="hint" style="margin:10px 0 0;">Defaults are our planning rates, last reviewed <?php echo esc_html( hcc_rates_date_human() ); ?>. Left as it is, the cement rate follows your city's own price (Pakistan Bureau of Statistics weekly city prices). Edit any field below to match your city's current supplier quotations — the calculator then uses your numbers exactly as entered (no city adjustment).</p>
+					<p class="hint" style="margin:10px 0 0;">Defaults are our planning rates, last reviewed <?php echo esc_html( hcc_rates_date_human() ); ?>. Left as they are, the cement, bricks, sand and crush rates follow your city's own prices (Pakistan Bureau of Statistics city prices, shown under the City field). Edit any field below to match your city's current supplier quotations — the calculator then uses your numbers exactly as entered (no city adjustment).</p>
 					<div class="grid">
 						<div class="field">
 							<label for="rate-cement">Cement (PKR / 50kg bag)</label>

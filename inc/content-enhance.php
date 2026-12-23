@@ -220,7 +220,8 @@ function hcc_about_additions() {
 	} else {
 		$h .= '<li><strong>13 September 2026</strong> — site launched with the main calculator, grey structure calculator and 5/7/10 Marla &amp; 1 Kanal guides.</li>';
 		$h .= '<li><strong>' . esc_html( hcc_rates_date_human() ) . '</strong> — default material rates reviewed.</li>';
-		$h .= '<li><strong>December 2026</strong> — calculator now uses each city\'s own cement price (PBS weekly city prices) and shows its labour rates; added Rawalpindi, Faisalabad, Multan, Peshawar, Gujranwala and Sargodha guides and a short Roman Urdu answer on every guide.</li>';
+		$h .= '<li><strong>December 2026</strong> — calculator now uses each city\'s own cement price (PBS weekly city prices) and shows its labour rates; added Rawalpindi, Faisalabad, Multan, Peshawar, Gujranwala and Sargodha guides and a short Roman Urdu answer on every guide.</li>'
+			. '<li><strong>December 2026</strong> — bricks, sand and crush now also use each city\'s own price (PBS monthly city survey); before, every city used one national rate.</li>';
 		$h .= '<li><strong>September 2026</strong> — added 3 &amp; 4 Marla guides, Lahore/Karachi/Islamabad city pages, cement and steel rate pages, methodology and the monthly cost index.</li>';
 	}
 	return $h . '</ul>';
