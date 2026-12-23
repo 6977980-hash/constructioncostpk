@@ -67,8 +67,9 @@ function hcc_storey_complete_premium() {
 function hcc_cement_city_hint() {
 	$nat = hcc_default_calc_rates()['cement'];
 	$lah = hcc_city_cement_rate( 'lahore' );
+	$m = hcc_city_default_rates( 'lahore' );
 	$by_city = hcc_page_exists( 'construction-cost-by-city' ) ? ' (see <a href="' . esc_url( hcc_page_url( 'construction-cost-by-city' ) ) . '">cement price by city</a>)' : '';
-	return 'The cement rate of PKR ' . esc_html( number_format( $nat ) ) . ' is the national average: when you pick a city, the calculator uses that city\'s own cement price instead, so Lahore figures on this site use PKR ' . esc_html( number_format( $lah ) ) . ' per bag' . $by_city . '.';
+	return 'The cement rate of PKR ' . esc_html( number_format( $nat ) ) . ' is the national average: when you pick a city, the calculator uses that city\'s own cement price instead, so Lahore figures on this site use PKR ' . esc_html( number_format( $lah ) ) . ' per bag' . $by_city . '. Bricks, sand and crush work the same way: in Lahore the calculator uses PKR ' . esc_html( number_format( $m['bricksPer1000'] ) ) . ' per 1,000 bricks, PKR ' . esc_html( number_format( $m['sand'] ) ) . ' per cft of sand and PKR ' . esc_html( number_format( $m['crush'] ) ) . ' per cft of crush (Pakistan Bureau of Statistics city prices, ' . esc_html( hcc_city_materials_month() ) . ').';
 }
 
 /* --------------------------------------------------------------------------
@@ -93,7 +94,7 @@ function hcc_sc_city_rates( $atts ) {
 	$labels = hcc_city_labels();
 	$label = isset( $labels[ $a['city'] ] ) ? $labels[ $a['city'] ] : 'Lahore';
 	return hcc_table( array( 'Construction type (' . esc_html( $label ) . ')', 'Cost per sq ft (' . esc_html( hcc_year() ) . ')' ), hcc_city_rate_rows( $a['city'] ) )
-		. '<p class="hint">1,000 sq ft single storey, typical design, calculator default material rates with ' . esc_html( $label ) . '\'s own cement price (' . esc_html( hcc_rates_date_human() ) . ').</p>';
+		. '<p class="hint">1,000 sq ft single storey, typical design, calculator default material rates with ' . esc_html( $label ) . '\'s own cement, bricks, sand and crush prices (' . esc_html( hcc_rates_date_human() ) . ').</p>';
 }
 add_shortcode( 'hcc_city_rates', 'hcc_sc_city_rates' );
 
@@ -147,7 +148,7 @@ function hcc_sc_city_table() {
 		$rows[] = array( $r['name'], hcc_pkr( $r['grey'] ), hcc_pkr( $r['complete'] ), hcc_pkr( $r['5m'] ) );
 	}
 	return hcc_table( array( 'City', 'Grey structure / sq ft', 'Complete house / sq ft', '5 Marla complete (' . number_format( hcc_suggest_covered_area( 1125, 1 ) ) . ' sq ft)' ), $rows )
-		. '<p class="hint">Standard quality, typical design. Rates last updated ' . esc_html( hcc_rates_date_human() ) . '. City differences come from local labour rates and each city\'s own cement price; see the <a href="' . esc_url( home_url( '/methodology/' ) ) . '">methodology</a>.</p>';
+		. '<p class="hint">Standard quality, typical design. Rates last updated ' . esc_html( hcc_rates_date_human() ) . '. City differences come from local labour rates and each city\'s own cement, bricks, sand and crush prices; see the <a href="' . esc_url( home_url( '/methodology/' ) ) . '">methodology</a>.</p>';
 }
 add_shortcode( 'hcc_city_table', 'hcc_sc_city_table' );
 
@@ -649,7 +650,7 @@ function hcc_sc_methodology() {
 	$rows = array();
 	foreach ( $labels as $k => $l ) $rows[] = array( esc_html( $l ), number_format( $cf[ $k ], 2 ) );
 	$out .= hcc_table( array( 'City', 'Labour & finishing factor (Lahore = 1.00)' ), $rows );
-	$out .= '<h2>Cement price by city</h2>' . hcc_sc_city_labour_table();
+	$out .= '<h2>Material prices by city</h2>' . hcc_sc_city_labour_table();
 	$out .= '<h2>Default material rates</h2>' . hcc_material_rates_table();
 	return $out;
 }
@@ -673,9 +674,9 @@ function hcc_cost_index_snapshot() {
 	if ( ! is_array( $hist ) ) $hist = array();
 	$cur = isset( $hist[ $month ] ) ? $hist[ $month ] : null;
 	$city_cement = array_map( function ( $c ) { return (float) $c['rate']; }, hcc_city_cement_rates() );
-	$stale = $cur && ( ( isset( $cur['method'] ) ? (int) $cur['method'] : 1 ) !== HCC_ENGINE_VERSION || $cur['rates'] != hcc_default_calc_rates() || $cur['rates_date'] !== hcc_rates_date() || ( isset( $cur['city_cement'] ) ? $cur['city_cement'] : array() ) != $city_cement );
+	$stale = $cur && ( ( isset( $cur['method'] ) ? (int) $cur['method'] : 1 ) !== HCC_ENGINE_VERSION || $cur['rates'] != hcc_default_calc_rates() || $cur['rates_date'] !== hcc_rates_date() || ( isset( $cur['city_cement'] ) ? $cur['city_cement'] : array() ) != $city_cement || ( isset( $cur['city_materials'] ) ? $cur['city_materials'] : array() ) != hcc_city_material_rates() );
 	if ( ! $cur || $stale ) {
-		$snap = array( 'rates_date' => hcc_rates_date(), 'rates' => hcc_default_calc_rates(), 'method' => HCC_ENGINE_VERSION, 'city_cement' => $city_cement, 'cities' => array() );
+		$snap = array( 'rates_date' => hcc_rates_date(), 'rates' => hcc_default_calc_rates(), 'method' => HCC_ENGINE_VERSION, 'city_cement' => $city_cement, 'city_materials' => hcc_city_material_rates(), 'cities' => array() );
 		foreach ( array_keys( hcc_city_labels() ) as $c ) {
 			$snap['cities'][ $c ] = array( 'grey' => round( hcc_rate_per_sqft( 'grey', $c ) ), 'complete' => round( hcc_rate_per_sqft( 'complete', $c ) ) );
 		}

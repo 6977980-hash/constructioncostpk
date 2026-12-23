@@ -96,6 +96,8 @@
 
   // v1.16.0: cement price per bag in each city (PBS weekly city prices).
   var CITY_CEMENT = (window.hccCalc && window.hccCalc.cityCement) || {};
+  // v1.19.0: bricks (per 1,000), sand and crush (per cft) in each city (PBS monthly survey).
+  var CITY_MATERIALS = (window.hccCalc && window.hccCalc.cityMaterials) || {};
   var CITY_CEMENT_SRC = (window.hccCalc && window.hccCalc.cityCementSrc) || {};
 
   // Upper limits for the form — anything above is almost certainly a typo.
@@ -192,9 +194,11 @@
     // v1.18.1: a rate the visitor typed (inputs.rateCustom) is used exactly,
     // even when it equals the national default.
     var custom = inputs.rateCustom || {};
+    var cityMat = CITY_MATERIALS[inputs.city] || {};
     function mrate(k) {
       if (custom[k] || Math.abs(rates[k] - DEFAULT_RATES[k]) >= 0.0001) return rates[k];
       if (k === "cement" && cityCement) return cityCement;
+      if (cityMat[k] > 0) return cityMat[k];
       return rates[k] * matCityFactor;
     }
 
@@ -458,12 +462,14 @@
     var c = cityEl.value, qEl = document.querySelector('input[name="quality"]:checked');
     var qk = qEl && QUALITY[qEl.value] ? qEl.value : "standard", q = QUALITY[qk];
     var f = CITY_FACTORS[c] != null ? CITY_FACTORS[c] : CITY_FACTORS.other;
-    var cem = CITY_CEMENT[c] > 0 ? CITY_CEMENT[c] : DEFAULT_RATES.cement * (1 + (f - 1) * 0.35); // same as the engine's matCityFactor
+    var cm = CITY_MATERIALS[c] || {};
+    function cityRate(k, own) { return own > 0 ? own : DEFAULT_RATES[k] * (1 + (f - 1) * 0.35); } // same as the engine's matCityFactor
     var strong = document.createElement("strong");
     strong.textContent = cityLabel(c) + " rates:";
     note.textContent = "";
     note.appendChild(strong);
-    note.appendChild(document.createTextNode(" cement PKR " + intStr(cem) + "/bag · grey structure labour PKR "
+    note.appendChild(document.createTextNode(" cement PKR " + intStr(cityRate("cement", CITY_CEMENT[c])) + "/bag · bricks PKR " + intStr(cityRate("bricksPer1000", cm.bricksPer1000))
+      + "/1,000 · sand PKR " + intStr(cityRate("sand", cm.sand)) + "/cft · crush PKR " + intStr(cityRate("crush", cm.crush)) + "/cft · grey structure labour PKR "
       + intStr(q.greyLabour * f) + "/sq ft · finishing labour PKR " + intStr(q.finishRate * q.finishLabourShare * f)
       + "/sq ft (" + q.label.toLowerCase() + " quality)"));
     note.title = CITY_CEMENT_SRC[c] ? "Cement: " + CITY_CEMENT_SRC[c] : "";
