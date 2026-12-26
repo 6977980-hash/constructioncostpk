@@ -144,6 +144,7 @@ function hcc_roman_urdu_answer( $key ) {
 			return array(
 				'lead' => '5 inch lanter (1:2:4) ka sirf material taqreeban ' . hcc_ru_pkr( $q['per_sqft'] ) . ' per sq ft parta hai; labour aur shuttering alag.',
 				'items' => array(
+					'Shuttering ka andaza PKR ' . hcc_shuttering_data()['low'] . '–' . hcc_shuttering_data()['high'] . ' per sq ft hai. Rate material, manzil aur site ke hisaab se badalta hai, is liye 2-3 quotes zaroor lein.',
 					'5 marla ghar ka lanter (' . number_format( $f5['area'] ) . ' sq ft): material taqreeban ' . hcc_ru_lakh( $f5['q']['material'] ) . ', jis mein ' . number_format( round( $f5['q']['cement'] ) ) . ' bori cement aur ' . number_format( round( $f5['q']['steel'] ) ) . ' kg sariya.',
 					'10 marla ek manzil ka lanter (' . number_format( $f10['area'] ) . ' sq ft): material taqreeban ' . hcc_ru_lakh( $f10['q']['material'] ) . '.',
 					'Beams, 6 inch slab aur doosre mix ke saath tafseeli hisaab hamari sister site <a href="' . esc_url( HCC_SLAB_SITE ) . '">SlabCostCalculator.com</a> par lagayein.',

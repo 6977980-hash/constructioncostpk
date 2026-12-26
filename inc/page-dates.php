@@ -18,7 +18,7 @@ function hcc_page_content_dates() {
 	return array(
 		'construction-cost-karachi' => '2026-12-26',
 		'construction-cost-lahore' => '2026-12-26',
-		'lanter-roof-slab-cost-pakistan' => '2026-12-26',
+		'lanter-roof-slab-cost-pakistan' => '2026-12-27',
 		'1-kanal-house-construction-cost' => '2026-12-24',
 		'10-marla-house-construction-cost' => '2026-12-24',
 		'120-sq-yard-house-construction-cost-karachi' => '2026-12-24',
