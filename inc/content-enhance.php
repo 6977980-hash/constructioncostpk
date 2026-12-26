@@ -75,10 +75,10 @@ function hcc_citable_sentence( $key ) {
 
 function hcc_page_meta_line( $key ) {
 	$post = get_post();
-	$modified = $post ? get_the_modified_date( 'j F Y', $post ) : '';
+	$modified = hcc_page_updated_date( $key, $post );
 	$author_url = hcc_page_exists( 'about-us' ) ? hcc_page_url( 'about-us' ) : home_url( '/' );
 	return '<p class="page-meta"><span><strong>Rates last updated:</strong> <time datetime="' . esc_attr( hcc_rates_date() ) . '">' . esc_html( hcc_rates_date_human() ) . '</time></span>'
-		. ( $modified ? '<span><strong>Page updated:</strong> <time datetime="' . esc_attr( get_the_modified_date( 'Y-m-d', $post ) ) . '">' . esc_html( $modified ) . '</time></span>' : '' )
+		. ( $modified ? '<span><strong>Page updated:</strong> <time datetime="' . esc_attr( $modified ) . '">' . esc_html( date_i18n( 'j F Y', strtotime( $modified . ' 12:00:00' ) ) ) . '</time></span>' : '' )
 		. '<span><strong>By</strong> <a href="' . esc_url( $author_url ) . '">' . esc_html( hcc_author_name() ) . '</a></span></p>';
 }
 
