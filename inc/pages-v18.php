@@ -196,6 +196,11 @@ HTML
 <p>The table below covers the common Karachi plot sizes from 80 to 1,000 sq yd, built as ground floor only or ground + 1, at standard quality with Karachi rates. Use the calculator for ground + 2, a basement or a different finishing level.</p>
 [hcc_sqyd_table city="karachi"]
 
+<h2>Bahria Town Karachi house construction cost</h2>
+<p>Bahria Town Karachi has its own building by-laws. Published guides to them put the ground coverage at 70% for a 125 sq yd plot, 65% for 250 sq yd and 50% for 500 sq yd and larger (<a href="https://www.zameen.com/blog/construction-bylaws-bahria-town-karachi.html" rel="nofollow">Zameen's by-laws guide</a>, <a href="https://housingassociates.pk/blog/bahria-town-karachi-construction-guidelines-2026-complete-sop-design-rules-pmt-charges" rel="nofollow">Housing Associates' 2026 guide</a>). The table shows what a ground + 1 house of that size costs at our Karachi rates.</p>
+[hcc_bahria_karachi_table]
+<p>The coverage differs from the typical Karachi plot in the table above, so the covered area and total are not the same for a similar plot. Bahria Town also charges its own fees before and during construction. By-laws and fees are revised, so get the current ones from its design office before you finalise the drawings.</p>
+
 <h2>Who approves building plans in Karachi?</h2>
 <p>Most of Karachi falls under the <strong>Sindh Building Control Authority (SBCA)</strong>, which approves plans under the Karachi Building &amp; Town Planning Regulations. <strong>Cantonment areas</strong> — including DHA Karachi, which falls under Clifton Cantonment Board — have their own approval process, and schemes developed by KDA or private developers (such as Bahria Town Karachi) have additional rules on coverage and elevations. Confirm current fees with the relevant office; enter them in the calculator's approval-fee field.</p>
 

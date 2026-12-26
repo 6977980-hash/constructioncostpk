@@ -101,7 +101,8 @@ add_shortcode( 'hcc_city_rates', 'hcc_sc_city_rates' );
 function hcc_city_plot_defs( $city ) {
 	$defs = array(
 		'lahore' => array(
-			array( '5 Marla', 1125, 1 ), array( '10 Marla', 2250, 2 ), array( '1 Kanal', 4500, 2 ),
+			array( '3 Marla', 675, 1 ), array( '4 Marla', 900, 1 ), array( '5 Marla', 1125, 1 ), array( '7 Marla', 1575, 1 ),
+			array( '8 Marla', 1800, 2 ), array( '10 Marla', 2250, 2 ), array( '1 Kanal', 4500, 2 ),
 		),
 		'karachi' => array(
 			array( '120 sq yd (1,080 sq ft)', 1080, 2 ), array( '240 sq yd (2,160 sq ft)', 2160, 2 ), array( '400 sq yd (3,600 sq ft)', 3600, 2 ),
@@ -271,6 +272,29 @@ function hcc_sc_sqyd_table( $atts ) {
 }
 add_shortcode( 'hcc_sqyd_table', 'hcc_sc_sqyd_table' );
 
+/**
+ * v1.20.0 — ground coverage Bahria Town Karachi allows per plot size, as
+ * reported by published guides to its by-laws (linked on the Karachi page):
+ * 70% on 125 sq yd, 65% on 250 sq yd and 50% from 500 sq yd up.
+ */
+function hcc_bahria_karachi_coverage() {
+	return array( 125 => 0.70, 250 => 0.65, 500 => 0.50, 1000 => 0.50 );
+}
+/** [hcc_bahria_karachi_table] — ground + 1 house cost at the full covered area Bahria Town Karachi allows, Karachi rates. */
+function hcc_sc_bahria_karachi_table() {
+	$rows = array();
+	foreach ( hcc_bahria_karachi_coverage() as $yd => $cov ) {
+		$plot = $yd * 9;
+		$area = (int) round( $plot * $cov * 2 );
+		$grey = hcc_estimate( $plot, 2, 'grey', 'standard', 'karachi', $area );
+		$comp = hcc_estimate( $plot, 2, 'complete', 'standard', 'karachi', $area );
+		$rows[] = array( number_format( $yd ) . ' sq yd', round( $cov * 100 ) . '%', number_format( $area ) . ' sq ft', hcc_pkr( $grey['grandTotal'] ), hcc_pkr( $comp['grandTotal'] ) );
+	}
+	return hcc_table( array( 'Plot', 'Coverage per floor', 'Ground + 1 covered', 'Grey structure', 'Complete (standard)' ), $rows )
+		. '<p class="hint">Standard quality, typical design, Karachi rates (' . esc_html( hcc_rates_date_human() ) . '), built to the full coverage on both floors. Bahria Town\'s own design, utility and completion charges, the boundary wall and a basement are not included.</p>';
+}
+add_shortcode( 'hcc_bahria_karachi_table', 'hcc_sc_bahria_karachi_table' );
+
 /** [hcc_steel_rate_table] — the planning steel rate per kg, per 40 kg (maund) and per ton, with its date. */
 function hcc_sc_steel_rate_table() {
 	$r = hcc_default_calc_rates()['steel'];
@@ -363,7 +387,10 @@ function hcc_sc_market_prices( $atts ) {
 		if ( count( $p ) < 2 || '' === $p[0] ) continue;
 		$rows[] = array( esc_html( $p[0] ), esc_html( $p[1] ), isset( $p[2] ) ? esc_html( $p[2] ) : '', isset( $p[3] ) ? esc_html( $p[3] ) : '' );
 	}
-	return hcc_table( array( 'cement' === $a['material'] ? 'City / brand' : 'Brand / grade', 'Price', 'Source', 'Date' ), $rows );
+	$note = 'steel' === $a['material']
+		? '<p class="hint">These are prices published online by the source named in each row. They are not quotes, and we have not confirmed them with the mills. Our planning rate of PKR ' . number_format( hcc_default_calc_rates()['steel'] ) . ' per kg also allows for delivery, wastage and binding wire. Ask your dealer for the price on the day you buy.</p>'
+		: '';
+	return hcc_table( array( 'cement' === $a['material'] ? 'City / brand' : 'Brand / grade', 'Price', 'Source', 'Date' ), $rows ) . $note;
 }
 add_shortcode( 'hcc_market_prices', 'hcc_sc_market_prices' );
 
@@ -565,7 +592,12 @@ function hcc_city_faq_items( $city ) {
 		'q' => 'What is the grey structure labour rate per sq ft in ' . $L . '?',
 		'a' => 'A labour-only (theka labour) contract for grey structure in ' . $L . ' costs about PKR ' . number_format( round( $ql['standard']['greyLabour'] * $f ) ) . ' per sq ft at standard quality (economy about PKR ' . number_format( round( $ql['economy']['greyLabour'] * $f ) ) . ', premium about PKR ' . number_format( round( $ql['premium']['greyLabour'] * $f ) ) . '). You buy the cement, steel, bricks, sand and crush yourself. With material, grey structure comes to about ' . hcc_format_pkr( $grey ) . ' per sq ft.',
 	);
-	$first = hcc_city_plot_defs( $city )[0];
+	$plots = hcc_city_plot_defs( $city );
+	$first = $plots[0];
+	// Lahore's table starts at 3 Marla; the FAQ stays on 5 Marla, the size people ask about.
+	foreach ( $plots as $p ) {
+		if ( 'lahore' === $city && '5 Marla' === $p[0] ) $first = $p;
+	}
 	$e = hcc_estimate( $first[1], $first[2], 'complete', 'standard', $city );
 	$items[] = array(
 		'q' => 'How much does a ' . preg_replace( '/\s*\(.*\)$/', '', $first[0] ) . ' house cost to build in ' . $L . '?',
