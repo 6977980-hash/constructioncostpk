@@ -69,6 +69,41 @@ function hcc_sc_lanter_area_table() {
 }
 add_shortcode( 'hcc_lanter_area_table', 'hcc_sc_lanter_area_table' );
 
+/* --------------------------------------------------------------------------
+ * v1.21.0 — shuttering (formwork) rates. No official list prints shuttering
+ * per sq ft, so the Punjab figure is worked out from the concrete rates in the
+ * Lahore schedule. Update every value and date here when a new schedule is out.
+ * ------------------------------------------------------------------------ */
+function hcc_shuttering_data() {
+	return array(
+		'low' => 50, 'high' => 75, // our planning range: PKR per sq ft of a 5 inch lanter, hire and fixing.
+		'mrs_url' => 'https://finance.punjab.gov.pk/system/files/416_20260716141808.pdf',
+		'mrs_period' => 'July to December 2026',
+		'rcc' => 802.75,         // item 6(a)(3): RCC 1:2:4 with shuttering, per cft, steel extra.
+		'rcc_no_form' => 649.05, // item 6(c)(3): RCC 1:2:4 where no formwork is needed, per cft.
+		'deduct_high' => 184.10, // item 9(a)(v): deduction where no shuttering is required, per cft (3000 PSI).
+		'upper_storey' => 60.90, // item 6(f): extra labour from the 2nd storey up, per cft.
+	);
+}
+/** PKR per cft of concrete => PKR per sq ft of a 5 inch slab. */
+function hcc_cft_to_slab_sqft( $rate, $thick = 5 ) { return $rate * $thick / 12; }
+
+/** [hcc_shuttering_table] — published shuttering rates, each with its scope, source and date. */
+function hcc_sc_shuttering_table() {
+	$d = hcc_shuttering_data();
+	$a = function ( $url, $text ) { return '<a href="' . esc_url( $url ) . '" rel="noopener" target="_blank">' . esc_html( $text ) . '</a>'; };
+	$n = function ( $v ) { return number_format( round( $v ) ); };
+	$rows = array(
+		array( 'Shuttering share of the official concrete rate', '<strong>PKR&nbsp;' . $n( hcc_cft_to_slab_sqft( $d['rcc'] - $d['rcc_no_form'] ) ) . '–' . $n( hcc_cft_to_slab_sqft( $d['deduct_high'] ) ) . '</strong>', 'Our working from the ' . $a( $d['mrs_url'], 'Punjab Finance Department schedule, Lahore' ) . ', ' . esc_html( $d['mrs_period'] ) ),
+		array( 'Steel shuttering, hire and fixing, Lahore', '<strong>PKR&nbsp;55</strong>', $a( 'https://smartconstruction.pk/calculators/roof-slab', 'SmartConstruction.pk' ) . ', September 2026' ),
+		array( 'Shuttering for a 1,125 sq ft example slab', '<strong>PKR&nbsp;47</strong>', $a( 'https://civilconstructionguide.com/5-marla-slab-cost-april-2026-pakistan/', 'Civil Construction Guide' ) . ', April 2026' ),
+		array( 'Hire of a steel shuttering set only, 30 days', '<strong>PKR&nbsp;15–25</strong>', $a( 'https://civilconstructionguide.com/grey-structure-material-rates-in-pakistan/', 'Civil Construction Guide' ) . ', September 2026' ),
+	);
+	return hcc_table( array( 'What the rate covers', 'Per sq ft', 'Source and date' ), $rows )
+		. '<p class="hint">The Punjab schedule has no separate shuttering rate; it is inside the concrete rate. We took the difference between concrete with and without shuttering (PKR ' . $n( $d['rcc'] - $d['rcc_no_form'] ) . '–' . $n( $d['deduct_high'] ) . ' per cft) and applied it to a 5 inch slab, which has 0.417 cft of concrete per sq ft. That concrete rate also covers beams and columns, so a plain slab can differ.</p>';
+}
+add_shortcode( 'hcc_shuttering_table', 'hcc_sc_shuttering_table' );
+
 /** v1.14.1 — [hcc_plot_lanter marla="7"]: the lanter (roof slab) cost of one plot size, for "7 marla lanter cost" searches that land on plot pages. */
 function hcc_plot_lanter_figures( $marla ) {
 	$area = hcc_suggest_covered_area( max( 1, (float) $marla ) * 225, 1 );
@@ -186,7 +221,8 @@ function hcc_v110_faq_items( $key ) {
 			array( 'q' => 'What is the lanter cost per sq ft in Pakistan?', 'a' => 'Materials for a 5 inch, 1:2:4 RCC roof slab cost about ' . hcc_format_pkr( $q['per_sqft'] ) . ' per sq ft at our ' . hcc_rates_date_human() . ' rates (cement PKR ' . number_format( $r['cement'] ) . ' per bag, steel PKR ' . number_format( $r['steel'] ) . ' per kg). Add your contractor\'s labour and shuttering rate on top.' ),
 			array( 'q' => 'How many cement bags are needed for a 1,000 sq ft lanter?', 'a' => 'About ' . number_format( round( $q['cement'] ) ) . ' bags for a 5 inch slab in 1:2:4, with about ' . number_format( round( $q['sand'] ) ) . ' cft sand, ' . number_format( round( $q['crush'] ) ) . ' cft crush and ' . number_format( round( $q['steel'] ) ) . ' kg steel.' ),
 			array( 'q' => 'How much does the lanter of a 5 Marla house cost?', 'a' => 'A single storey 5 Marla house has about ' . number_format( hcc_suggest_covered_area( 1125, 1 ) ) . ' sq ft of roof. Its slab needs about ' . number_format( round( $q5['cement'] ) ) . ' cement bags and ' . number_format( round( $q5['steel'] ) ) . ' kg steel, about ' . hcc_format_pkr( $q5['material'] ) . ' in materials before labour and shuttering.' ),
-			array( 'q' => 'Lanter ka kharcha kitna aata hai?', 'a' => '5 inch lanter (1:2:4) ka material taqreeban ' . hcc_format_pkr( $q['per_sqft'] ) . ' per sq ft banta hai. Mistri ki mazdoori aur shuttering ka rate apne contractor se poochein aur upar wale calculator mein daalein.' ),
+			array( 'q' => 'Lanter ka kharcha kitna aata hai?', 'a' => '5 inch lanter (1:2:4) ka material taqreeban ' . hcc_format_pkr( $q['per_sqft'] ) . ' per sq ft banta hai. Shuttering ka andaza PKR ' . hcc_shuttering_data()['low'] . '–' . hcc_shuttering_data()['high'] . ' per sq ft hai. Mistri ki mazdoori ka rate apne contractor se poochein aur dono ko upar wale calculator mein daalein.' ),
+			array( 'q' => 'What is the shuttering rate per sq ft in Pakistan?', 'a' => 'Allow about PKR ' . hcc_shuttering_data()['low'] . '–' . hcc_shuttering_data()['high'] . ' per sq ft for a normal 5 inch house lanter, including hire and fixing. The rate changes with the shuttering material, floor, ceiling height, site access and contractor, so compare two or three quotes for the same scope.' ),
 		);
 	}
 	return array();
@@ -226,6 +262,12 @@ function hcc_v110_page_definitions() {
 	$lq = hcc_lanter_qty( 1000 );
 	$l_psf = hcc_format_pkr( $lq['per_sqft'] );
 	$l_cement = number_format( round( $lq['cement'] ) ); $l_steel = number_format( round( $lq['steel'] ) );
+	$sh = hcc_shuttering_data();
+	$sh_range = 'PKR ' . $sh['low'] . '–' . $sh['high'];
+	$sh_1000 = 'PKR ' . number_format( $sh['low'] * 1000 ) . '–' . number_format( $sh['high'] * 1000 );
+	$sh_upper = number_format( round( hcc_cft_to_slab_sqft( $sh['upper_storey'] ) ) );
+	$sh_upper_cft = number_format( $sh['upper_storey'], 2 );
+	$sh_rcc = number_format( $sh['rcc'], 2 );
 	$l_steel_share = round( $lq['cost']['steel'] / $lq['material'] * 100 );
 	$l_cement_share = round( $lq['cost']['cement'] / $lq['material'] * 100 );
 	$r = hcc_default_calc_rates();
@@ -409,7 +451,7 @@ HTML
 	$defs['lanter-roof-slab-cost-pakistan'] = array(
 		'title' => 'Lanter (Roof Slab) Cost in Pakistan (2026): Per Sq Ft Calculator',
 		'content' => <<<HTML
-<p class="quick-answer-box"><strong>Quick answer:</strong> the materials for a 5 inch RCC lanter (roof slab) in 1:2:4 cost about <strong>{$l_psf} per sq ft</strong> at {$y} rates. A 1,000 sq ft lanter needs about <strong>{$l_cement} bags of cement</strong> and <strong>{$l_steel} kg of steel</strong>. Labour and shuttering are extra; ask your contractor for their per sq ft rate and add it in the calculator.</p>
+<p class="quick-answer-box"><strong>Quick answer:</strong> the materials for a 5 inch RCC lanter (roof slab) in 1:2:4 cost about <strong>{$l_psf} per sq ft</strong> at {$y} rates. A 1,000 sq ft lanter needs about <strong>{$l_cement} bags of cement</strong> and <strong>{$l_steel} kg of steel</strong>. Labour and shuttering are extra: <a href="#shuttering-rate">shuttering</a> is roughly {$sh_range} per sq ft, and your contractor can give you the labour rate to add in the calculator.</p>
 
 [hcc_lanter_calc]
 
@@ -419,6 +461,33 @@ HTML
 
 <h2>Lanter material for common house sizes</h2>
 [hcc_lanter_table]
+
+<h2 id="shuttering-rate">Shuttering rate per sq ft for a lanter</h2>
+<p>Allow about <strong>{$sh_range} per sq ft</strong> for the shuttering of a normal 5 inch house lanter, including hire and fixing. For a 1,000 sq ft roof that is about {$sh_1000}. This is a planning estimate, not a fixed market rate, so compare it with quotes for your own site.</p>
+[hcc_shuttering_table]
+
+<h3>Why shuttering quotes differ</h3>
+<ul>
+<li><strong>Material:</strong> wooden planks, plywood and steel panels are priced differently. Steel can be reused many more times and leaves a smoother surface. Rough planks can mean more plaster later, so the lowest rate is not always the lowest cost.</li>
+<li><strong>Floor:</strong> material has to be carried up for higher floors. The Punjab schedule adds PKR {$sh_upper_cft} per cft of labour for concrete in the second and later storeys, about PKR {$sh_upper} per sq ft on a 5 inch slab. That covers the whole concrete job, not only the shuttering.</li>
+<li><strong>Height and design:</strong> high ceilings, drop beams, curves and long spans need more props and more fixing time. For this reason a hall or plaza can cost more per sq ft than a normal house.</li>
+<li><strong>Site access:</strong> in a narrow street, panels and props may have to be moved by hand or in small loads.</li>
+<li><strong>City and contractor:</strong> a local contractor and a construction company may quote differently for the same roof, and rates can change from one area to another.</li>
+</ul>
+
+<h3>Agree these points before work starts</h3>
+<p>Get two or three quotes for the same scope, then negotiate. Put the final terms in writing.</p>
+<ul>
+<li><strong>What is included:</strong> hire only, or also fixing, removal, props, shuttering oil and transport.</li>
+<li><strong>How it is measured:</strong> only the underside of the slab, or the sides of the beams as well.</li>
+<li><strong>Material and condition:</strong> planks, plywood or steel panels. Look at them before you pay an advance.</li>
+<li><strong>Hire period:</strong> how many days are covered, the charge for extra days and the security deposit.</li>
+<li><strong>Damage:</strong> who pays for broken or missing panels and props.</li>
+<li><strong>Safety:</strong> have the props, levels and joints checked before the pour, and remove the shuttering only when your engineer says the slab is strong enough.</li>
+</ul>
+
+<h2>Concrete rate per cft for a lanter</h2>
+<p>The same Punjab schedule (Lahore, {$sh['mrs_period']}) lists 1:2:4 reinforced concrete for roof slabs, beams and columns at <strong>PKR {$sh_rcc} per cft</strong>. This includes material, labour and shuttering, but not the steel. It is a rate for government works, so a private contractor's price can be different.</p>
 
 <h2>How this lanter estimate is worked out</h2>
 <ul>
