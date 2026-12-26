@@ -57,6 +57,18 @@ function hcc_sc_lanter_table() {
 }
 add_shortcode( 'hcc_lanter_table', 'hcc_sc_lanter_table' );
 
+/** v1.20.0 — [hcc_lanter_area_table]: slab materials by roof area, for "1100 square feet lanter cost" searches. */
+function hcc_sc_lanter_area_table() {
+	$rows = array();
+	foreach ( array( 800, 1000, 1100, 1200, 1500, 1800, 2000 ) as $area ) {
+		$q = hcc_lanter_qty( $area );
+		$rows[] = array( number_format( $area ) . ' sq ft', number_format( round( $q['cement'] ) ) . ' bags', number_format( round( $q['steel'] ) ) . ' kg', number_format( round( $q['sand'] ) ) . ' / ' . number_format( round( $q['crush'] ) ) . ' cft', hcc_pkr( $q['material'] ) );
+	}
+	return hcc_table( array( 'Roof area', 'Cement', 'Steel', 'Sand / crush', 'Material cost' ), $rows )
+		. '<p class="hint">5 inch slab, 1:2:4 mix, 0.85 kg steel per sq ft, calculator default rates (' . esc_html( hcc_rates_date_human() ) . '). Labour and shuttering are not included.</p>';
+}
+add_shortcode( 'hcc_lanter_area_table', 'hcc_sc_lanter_area_table' );
+
 /** v1.14.1 — [hcc_plot_lanter marla="7"]: the lanter (roof slab) cost of one plot size, for "7 marla lanter cost" searches that land on plot pages. */
 function hcc_plot_lanter_figures( $marla ) {
 	$area = hcc_suggest_covered_area( max( 1, (float) $marla ) * 225, 1 );
@@ -400,6 +412,10 @@ HTML
 <p class="quick-answer-box"><strong>Quick answer:</strong> the materials for a 5 inch RCC lanter (roof slab) in 1:2:4 cost about <strong>{$l_psf} per sq ft</strong> at {$y} rates. A 1,000 sq ft lanter needs about <strong>{$l_cement} bags of cement</strong> and <strong>{$l_steel} kg of steel</strong>. Labour and shuttering are extra; ask your contractor for their per sq ft rate and add it in the calculator.</p>
 
 [hcc_lanter_calc]
+
+<h2>Lanter cost by roof area: 800 to 2,000 sq ft</h2>
+<p>Pick the row closest to your roof. Measure the whole slab, including any projection beyond the walls. For any other area or thickness, use the calculator above.</p>
+[hcc_lanter_area_table]
 
 <h2>Lanter material for common house sizes</h2>
 [hcc_lanter_table]
