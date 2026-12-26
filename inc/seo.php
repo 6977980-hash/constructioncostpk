@@ -287,6 +287,13 @@ function hcc_rank_math_json_ld( $data, $jsonld = null ) {
 	$url = 'home' === $key ? home_url( '/' ) : get_permalink( $post );
 	$webpage_id = $url . '#webpage';
 	$meta = hcc_seo_meta_map();
+	$updated = hcc_page_updated_iso( $key, $post );
+	// v1.20.1: Rank Math's own page and article nodes carry the post's save date.
+	foreach ( array( 'WebPage', 'CollectionPage', 'AboutPage', 'ContactPage', 'Article', 'BlogPosting', 'NewsArticle' ) as $t ) {
+		foreach ( isset( $has[ $t ] ) ? (array) $has[ $t ] : array() as $dk ) {
+			if ( isset( $data[ $dk ]['dateModified'] ) ) $data[ $dk ]['dateModified'] = $updated;
+		}
+	}
 
 	// T4.1 — restore the global entities when Rank Math left them out.
 	if ( empty( $has['Organization'] ) ) $data['publisher'] = hcc_org_node();
@@ -297,7 +304,7 @@ function hcc_rank_math_json_ld( $data, $jsonld = null ) {
 		$wp_node = array(
 			'@type' => 'WebPage', '@id' => $webpage_id, 'url' => $url,
 			'name' => isset( $meta[ $key ]['title'] ) ? $meta[ $key ]['title'] : get_the_title( $post ),
-			'datePublished' => get_post_time( 'c', true, $post ), 'dateModified' => get_post_modified_time( 'c', true, $post ),
+			'datePublished' => get_post_time( 'c', true, $post ), 'dateModified' => $updated,
 			'isPartOf' => array( '@id' => $ids['website'] ), 'inLanguage' => 'en-US',
 		);
 		if ( ! empty( $has['BreadcrumbList'] ) ) {
@@ -320,14 +327,14 @@ function hcc_rank_math_json_ld( $data, $jsonld = null ) {
 			$data[ $ak ]['author'] = array( '@id' => $author['@id'], 'name' => $author['name'] );
 			$data[ $ak ]['publisher'] = array( '@id' => $ids['org'] );
 			$data[ $ak ]['inLanguage'] = 'en-US';
-			if ( empty( $data[ $ak ]['dateModified'] ) ) $data[ $ak ]['dateModified'] = get_post_modified_time( 'c', true, $post );
+			$data[ $ak ]['dateModified'] = $updated;
 		} else {
 			$article = array(
 				'@type' => 'Article', '@id' => $url . '#article',
 				'headline' => isset( $meta[ $key ]['title'] ) ? $meta[ $key ]['title'] : get_the_title( $post ),
 				'description' => isset( $meta[ $key ]['desc'] ) ? $meta[ $key ]['desc'] : '',
 				'datePublished' => get_post_time( 'c', true, $post ),
-				'dateModified' => get_post_modified_time( 'c', true, $post ),
+				'dateModified' => $updated,
 				'author' => array( '@id' => $author['@id'], 'name' => $author['name'] ),
 				'publisher' => array( '@id' => $ids['org'] ),
 				'isPartOf' => array( '@id' => $webpage_id ),
@@ -376,11 +383,9 @@ add_filter( 'redirect_canonical', function ( $redirect, $requested ) {
 	return preg_match( '#/(llms|ads)\.txt/?$#', (string) wp_parse_url( $requested, PHP_URL_PATH ) ) ? false : $redirect;
 }, 10, 2 );
 
-/* ---------- v1.18.0 — sitemap <lastmod> follows the rates date ----------
- * Theme pages print live figures (rates, titles with the month), so their
- * content changes whenever the owner reviews rates in the Customizer, but
- * the post itself is not re-saved and Rank Math kept showing 15 Oct 2026.
- * Use the later of the post's own modified date and the rates date. */
+/* ---------- Sitemap <lastmod> = the page's "Page updated" date ----------
+ * v1.18.0 used the rates date for every page; v1.20.1 uses hcc_page_updated_date()
+ * so a page moves only when its own content changed. */
 add_filter( 'rank_math/sitemap/entry', function ( $url, $type, $object ) {
 	// v1.18.1: Rank Math passes a plain database row here, not a WP_Post, so
 	// the old "instanceof WP_Post" check skipped every page. Load the post by ID.
@@ -388,10 +393,9 @@ add_filter( 'rank_math/sitemap/entry', function ( $url, $type, $object ) {
 	$object = get_post( (int) $object->ID );
 	if ( ! $object || 'page' !== $object->post_type ) return $url;
 	$key = hcc_page_key( $object );
-	if ( ! $key || in_array( $key, array( 'about-us', 'contact-us', 'privacy-policy', 'disclaimer' ), true ) ) return $url;
-	$rates = strtotime( hcc_rates_date() . ' 12:00:00 UTC' );
-	$own   = isset( $url['mod'] ) ? strtotime( (string) $url['mod'] ) : 0;
-	if ( $rates && $rates > (int) $own && $rates <= time() ) $url['mod'] = gmdate( 'Y-m-d H:i:s', $rates );
+	if ( ! $key ) return $url;
+	$d = hcc_page_updated_date( $key, $object );
+	if ( $d > (string) get_post_modified_time( 'Y-m-d', false, $object ) ) $url['mod'] = gmdate( 'Y-m-d H:i:s', min( time(), strtotime( $d . ' 12:00:00 UTC' ) ) );
 	return $url;
 }, 10, 3 );
 

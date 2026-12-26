@@ -4,7 +4,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'HCC_VERSION', '1.20.0' );
+define( 'HCC_VERSION', '1.20.1' );
 
 require get_template_directory() . '/inc/shortcode-calculator.php';
 // v1.8.0 SEO-audit implementation (see docs in the delivery package).
@@ -21,6 +21,7 @@ require get_template_directory() . '/inc/roman-urdu.php';
 require get_template_directory() . '/inc/migrations.php';
 // v1.9.0: theme pages render live from their templates ([hcc_page]).
 require get_template_directory() . '/inc/live-pages.php';
+require get_template_directory() . '/inc/page-dates.php';
 require get_template_directory() . '/inc/admin.php';
 
 /**
