@@ -29,6 +29,25 @@ function hcc_author_bio() {
 	return $bio ? $bio : HCC_OWNER_NAME . ' founded and maintains ConstructionCostPK, a free, independent house construction cost calculator for Pakistan. He reviews the default material and labour rates and publishes every formula the calculator uses.';
 }
 
+/**
+ * v1.21.1 — the author's own photo, bundled with the theme, instead of the
+ * Gravatar placeholder. As a filter it covers the author boxes, the About page
+ * and the Person image in the schema (Rank Math's node included).
+ */
+function hcc_author_photo( $args, $id_or_email ) {
+	if ( ! empty( $args['force_default'] ) ) return $args;
+	$u = false;
+	if ( is_numeric( $id_or_email ) ) $u = get_userdata( (int) $id_or_email );
+	elseif ( is_string( $id_or_email ) ) $u = get_user_by( 'email', $id_or_email );
+	elseif ( $id_or_email instanceof WP_User ) $u = $id_or_email;
+	// The live account may use another e-mail address, so its name counts too.
+	if ( ! $u || ( HCC_OWNER_NAME !== $u->display_name && 0 !== strcasecmp( $u->user_email, HCC_OWNER_EMAIL ) ) ) return $args;
+	$args['url'] = get_template_directory_uri() . '/assets/img/ali-ahmad.webp';
+	$args['found_avatar'] = true;
+	return $args;
+}
+add_filter( 'pre_get_avatar_data', 'hcc_author_photo', 10, 2 );
+
 /** G3 — one self-contained, citable sentence per page. */
 function hcc_citable_sentence( $key ) {
 	$asof = 'As of ' . date_i18n( 'F Y', strtotime( hcc_rates_date() ) );
