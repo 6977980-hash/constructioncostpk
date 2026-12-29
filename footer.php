@@ -65,7 +65,7 @@ $hcc_fl = function ( $slug, $label ) { if ( hcc_page_exists( $slug ) ) echo '<li
 		</div>
 	</div>
 	<div class="footer-bottom">
-		<p>&copy; <?php echo esc_html( date_i18n( 'Y' ) ); ?> ConstructionCostPK — House Construction Cost Calculator Pakistan. Independent informational tool — not a construction company, contractor or material supplier. Estimates only; always confirm with a licensed contractor before finalizing your budget.</p>
+		<p>&copy; <?php echo esc_html( hcc_copyright_year() ); ?> ConstructionCostPK — House Construction Cost Calculator Pakistan. Independent informational tool — not a construction company, contractor or material supplier. Estimates only; always confirm with a licensed contractor before finalizing your budget.</p>
 	</div>
 </footer>
 
