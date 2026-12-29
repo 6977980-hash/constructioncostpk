@@ -112,43 +112,9 @@ function hcc_lakh_crore( $n, $precision = null ) {
 function hcc_trim_number( $s ) {
 	return false !== strpos( $s, '.' ) ? rtrim( rtrim( $s, '0' ), '.' ) : $s;
 }
-/** The year used in copy and, unless held below, in titles ("2026") — the year of the rates review. */
+/** The one year used in titles and copy ("2026") — the year of the rates review. */
 function hcc_year() {
 	return gmdate( 'Y', strtotime( hcc_rates_date() . ' 12:00:00' ) );
-}
-/**
- * v1.21.2 — pages that people still find with "2026" in the search (Search
- * Console, 30 Nov–27 Dec 2026: 162 impressions for "2026", none for "2027").
- * Their SEO title and H1 keep that year when the rates move on to 2027; the
- * text, prices and dates on the page still follow the rates date. Remove a
- * page here once its searches have moved to the new year.
- */
-function hcc_title_year_holds() {
-	return array_fill_keys( array(
-		'home',
-		'grey-structure-cost-calculator',
-		'3-marla-house-construction-cost',
-		'4-marla-house-construction-cost',
-		'5-marla-house-construction-cost',
-		'7-marla-house-construction-cost',
-		'10-marla-house-construction-cost',
-		'1-kanal-house-construction-cost',
-		'double-storey-house-construction-cost',
-		'120-sq-yard-house-construction-cost-karachi',
-		'construction-cost-karachi',
-		'construction-material-rates',
-		'lanter-roof-slab-cost-pakistan',
-	), '2026' );
-}
-/** Year in a page's SEO title and H1: the rates year, unless the page is held. */
-function hcc_title_year( $key ) {
-	$holds = hcc_title_year_holds();
-	return isset( $holds[ $key ] ) ? min( $holds[ $key ], hcc_year() ) : hcc_year();
-}
-/** "Dec 2026" for titles; a held page shows only its year once the rates are from a later year. */
-function hcc_title_month( $key ) {
-	$y = hcc_title_year( $key );
-	return $y === hcc_year() ? hcc_rates_month() : $y;
 }
 /** Formatted figures for a plot-size guide page (used inside page templates). */
 function hcc_plot_page_figs( $plot_sqft, $storeys ) {
@@ -251,13 +217,12 @@ function hcc_page_key( $post = null ) {
 }
 /**
  * v1.18.2 — stored page titles end in a fixed "(2026)". On the front end show
- * the SEO title's year instead (hcc_title_year()), so the H1, breadcrumbs and
- * links always match it.
+ * the year of the rates date instead, so the H1, breadcrumbs and links always
+ * match the SEO title.
  */
 add_filter( 'the_title', function ( $title, $id = 0 ) {
 	if ( is_admin() || ! $id || ! preg_match( '/\(20\d\d\)/', (string) $title ) ) return $title;
-	$key = hcc_page_key( $id );
-	return $key ? preg_replace( '/\(20\d\d\)/', '(' . hcc_title_year( $key ) . ')', $title ) : $title;
+	return hcc_page_key( $id ) ? preg_replace( '/\(20\d\d\)/', '(' . hcc_year() . ')', $title ) : $title;
 }, 10, 2 );
 function hcc_page_url( $key ) {
 	if ( 'home' === $key ) return home_url( '/' );
@@ -292,27 +257,27 @@ function hcc_seo_meta_map() {
 	$e5c = hcc_estimate( 1125, 1 ); $e5g = hcc_estimate( 1125, 1, 'grey' );
 	$map = array(
 		'home' => array(
-			'title' => 'House Construction Cost Calculator Pakistan ' . hcc_title_year( 'home' ) . ' – Free, Per Sq Ft',
+			'title' => 'House Construction Cost Calculator Pakistan ' . $y . ' – Free, Per Sq Ft',
 			'desc'  => 'A complete house in Pakistan costs about PKR ' . number_format( round( $l ) ) . '/sq ft, grey structure PKR ' . number_format( round( $g ) ) . '/sq ft (' . $y . ', Lahore). Free calculator for your city + PDF.',
 		),
 		'grey-structure-cost-calculator' => array(
-			'title' => 'Grey Structure Cost per Sq Ft ' . hcc_title_year( 'grey-structure-cost-calculator' ) . ': PKR ' . number_format( round( $g ) ) . ' (Pakistan Calculator)',
+			'title' => 'Grey Structure Cost per Sq Ft ' . $y . ': PKR ' . number_format( round( $g ) ) . ' (Pakistan Calculator)',
 			'desc'  => 'Grey structure costs about PKR ' . number_format( round( $g ) ) . ' per sq ft in Lahore (' . $y . ') — PKR ' . hcc_lakh_crore( $e5g['grandTotal'] ) . ' for a 5 Marla house. Free calculator with materials & PDF.',
 		),
 		'5-marla-house-construction-cost' => array(
-			'title' => '5 Marla House Construction Cost ' . hcc_title_year( '5-marla-house-construction-cost' ) . ': ~PKR ' . hcc_title_amount( hcc_estimate( 1125, 1 )['grandTotal'] ) . ' Single Storey',
+			'title' => '5 Marla House Construction Cost ' . $y . ': ~PKR ' . hcc_title_amount( hcc_estimate( 1125, 1 )['grandTotal'] ) . ' Single Storey',
 			'desc'  => '5 Marla (1,125 sq ft) house in ' . $y . ': PKR ' . hcc_lakh_crore( hcc_estimate( 1125, 1 )['grandTotal'] ) . ' single storey, PKR ' . hcc_lakh_crore( hcc_estimate( 1125, 2 )['grandTotal'] ) . ' double, grey structure from PKR ' . hcc_lakh_crore( hcc_estimate( 1125, 1, 'grey' )['grandTotal'] ) . '. Lahore rates + calculator.',
 		),
 		'7-marla-house-construction-cost' => array(
-			'title' => '7 Marla House Construction Cost ' . hcc_title_year( '7-marla-house-construction-cost' ) . ': ~PKR ' . hcc_title_amount( hcc_estimate( 1575, 1 )['grandTotal'] ) . ' Single Storey',
+			'title' => '7 Marla House Construction Cost ' . $y . ': ~PKR ' . hcc_title_amount( hcc_estimate( 1575, 1 )['grandTotal'] ) . ' Single Storey',
 			'desc'  => '7 Marla = 1,575 sq ft (175 sq yd). A single storey house costs about PKR ' . hcc_lakh_crore( hcc_estimate( 1575, 1 )['grandTotal'] ) . ', double storey PKR ' . hcc_lakh_crore( hcc_estimate( 1575, 2 )['grandTotal'] ) . ', grey structure PKR ' . hcc_lakh_crore( hcc_estimate( 1575, 1, 'grey' )['grandTotal'] ) . ' (' . $y . ', Lahore).',
 		),
 		'10-marla-house-construction-cost' => array(
-			'title' => '10 Marla House Construction Cost ' . hcc_title_year( '10-marla-house-construction-cost' ) . ': ~PKR ' . hcc_title_amount( hcc_estimate( 2250, 2 )['grandTotal'] ),
+			'title' => '10 Marla House Construction Cost ' . $y . ': ~PKR ' . hcc_title_amount( hcc_estimate( 2250, 2 )['grandTotal'] ),
 			'desc'  => 'A double storey 10 Marla house costs about PKR ' . hcc_lakh_crore( hcc_estimate( 2250, 2 )['grandTotal'] ) . ' complete or PKR ' . hcc_lakh_crore( hcc_estimate( 2250, 2, 'grey' )['grandTotal'] ) . ' grey structure (' . $y . ', Lahore). Free calculator with PDF.',
 		),
 		'1-kanal-house-construction-cost' => array(
-			'title' => '1 Kanal House Construction Cost ' . hcc_title_year( '1-kanal-house-construction-cost' ) . ': ~PKR ' . hcc_title_amount( hcc_estimate( 4500, 2 )['grandTotal'] ),
+			'title' => '1 Kanal House Construction Cost ' . $y . ': ~PKR ' . hcc_title_amount( hcc_estimate( 4500, 2 )['grandTotal'] ),
 			'desc'  => 'A double storey 1 Kanal house costs about PKR ' . hcc_lakh_crore( hcc_estimate( 4500, 2 )['grandTotal'] ) . ' complete or PKR ' . hcc_lakh_crore( hcc_estimate( 4500, 2, 'grey' )['grandTotal'] ) . ' grey structure (' . $y . ', Lahore). Free calculator with PDF.',
 		),
 		'marla-kanal-standards-pakistan' => array(
@@ -336,15 +301,15 @@ function hcc_seo_meta_map() {
 			'desc'  => 'A double storey 2 Kanal (9,000 sq ft) house costs about PKR ' . hcc_lakh_crore( hcc_estimate( 9000, 2 )['grandTotal'] ) . ' complete or PKR ' . hcc_lakh_crore( hcc_estimate( 9000, 2, 'grey' )['grandTotal'] ) . ' grey structure (' . $y . ', Lahore). Free calculator.',
 		),
 		'double-storey-house-construction-cost' => array(
-			'title' => 'Double Storey House Cost in Pakistan ' . hcc_title_year( 'double-storey-house-construction-cost' ) . ' (All Plot Sizes)',
+			'title' => 'Double Storey House Cost in Pakistan ' . $y . ' (All Plot Sizes)',
 			'desc'  => 'Double storey house cost ' . $y . ': 5 Marla about PKR ' . hcc_lakh_crore( hcc_estimate( 1125, 2 )['grandTotal'] ) . ', 10 Marla PKR ' . hcc_lakh_crore( hcc_estimate( 2250, 2 )['grandTotal'] ) . '. Single vs double storey for 3 Marla to 2 Kanal, with calculator.',
 		),
 		'120-sq-yard-house-construction-cost-karachi' => array(
-			'title' => '120 Sq Yard House Cost Karachi ' . hcc_title_year( '120-sq-yard-house-construction-cost-karachi' ) . ': ~PKR ' . hcc_title_amount( hcc_estimate( 1080, 2, 'complete', 'standard', 'karachi' )['grandTotal'] ),
+			'title' => '120 Sq Yard House Cost Karachi ' . $y . ': ~PKR ' . hcc_title_amount( hcc_estimate( 1080, 2, 'complete', 'standard', 'karachi' )['grandTotal'] ),
 			'desc'  => '120 gaz (1,080 sq ft) ground + 1 house in Karachi costs about PKR ' . hcc_lakh_crore( hcc_estimate( 1080, 2, 'complete', 'standard', 'karachi' )['grandTotal'] ) . ' complete, PKR ' . hcc_lakh_crore( hcc_estimate( 1080, 2, 'grey', 'standard', 'karachi' )['grandTotal'] ) . ' grey structure (' . $y . '). Calculator inside.',
 		),
 		'lanter-roof-slab-cost-pakistan' => array(
-			'title' => 'Lanter (RCC Roof) Cost per Sq Ft: PKR ' . number_format( round( hcc_lanter_qty( 1000 )['per_sqft'] ) ) . ' Material (' . hcc_title_month( 'lanter-roof-slab-cost-pakistan' ) . ')',
+			'title' => 'Lanter (RCC Roof) Cost per Sq Ft: PKR ' . number_format( round( hcc_lanter_qty( 1000 )['per_sqft'] ) ) . ' Material (' . hcc_rates_month() . ')',
 			'desc'  => 'Lanter (roof slab) cost in Pakistan: about PKR ' . number_format( round( hcc_lanter_qty( 1000 )['per_sqft'] ) ) . '/sq ft material for 5 inch 1:2:4. Cement bags, steel kg and cost for any area (' . $y . ').',
 		),
 		'about-us' => array(
@@ -364,11 +329,11 @@ function hcc_seo_meta_map() {
 			'desc'  => 'ConstructionCostPK disclaimer: our construction cost figures are planning estimates, not quotations. Always confirm with a licensed contractor or engineer.',
 		),
 		'3-marla-house-construction-cost' => array(
-			'title' => '3 Marla House Construction Cost ' . hcc_title_year( '3-marla-house-construction-cost' ) . ': ~PKR ' . hcc_title_amount( hcc_estimate( 675, 1 )['grandTotal'] ) . ' Single Storey',
+			'title' => '3 Marla House Construction Cost ' . $y . ': ~PKR ' . hcc_title_amount( hcc_estimate( 675, 1 )['grandTotal'] ) . ' Single Storey',
 			'desc'  => '3 Marla (675 sq ft) house in ' . $y . ': about PKR ' . hcc_lakh_crore( hcc_estimate( 675, 1 )['grandTotal'] ) . ' single storey or ' . hcc_lakh_crore( hcc_estimate( 675, 2 )['grandTotal'] ) . ' double, grey structure from PKR ' . hcc_lakh_crore( hcc_estimate( 675, 1, 'grey' )['grandTotal'] ) . '. Lahore rates + calculator.',
 		),
 		'4-marla-house-construction-cost' => array(
-			'title' => '4 Marla House Construction Cost ' . hcc_title_year( '4-marla-house-construction-cost' ) . ': ~PKR ' . hcc_title_amount( hcc_estimate( 900, 1 )['grandTotal'] ) . ' Single Storey',
+			'title' => '4 Marla House Construction Cost ' . $y . ': ~PKR ' . hcc_title_amount( hcc_estimate( 900, 1 )['grandTotal'] ) . ' Single Storey',
 			'desc'  => 'A 4 Marla house costs about PKR ' . hcc_lakh_crore( hcc_estimate( 900, 1 )['grandTotal'] ) . ' complete or PKR ' . hcc_lakh_crore( hcc_estimate( 900, 1, 'grey' )['grandTotal'] ) . ' grey structure (' . $y . ', Lahore). Free calculator for your city with PDF report.',
 		),
 		'construction-cost-lahore' => array(
@@ -376,7 +341,7 @@ function hcc_seo_meta_map() {
 			'desc'  => 'Construction cost in Lahore is about PKR ' . number_format( round( hcc_rate_per_sqft( 'complete', 'lahore' ) ) ) . '/sq ft complete and PKR ' . number_format( round( hcc_rate_per_sqft( 'grey', 'lahore' ) ) ) . '/sq ft grey structure (' . $y . '). 5 Marla to 1 Kanal costs + free calculator.',
 		),
 		'construction-cost-karachi' => array(
-			'title' => 'Construction Cost in Karachi ' . hcc_title_year( 'construction-cost-karachi' ) . ': Per Sq Ft & Per Sq Yd Plots',
+			'title' => 'Construction Cost in Karachi ' . $y . ': Per Sq Ft & Per Sq Yd Plots',
 			'desc'  => 'Building in Karachi costs about PKR ' . number_format( round( hcc_rate_per_sqft( 'complete', 'karachi' ) ) ) . '/sq ft complete, PKR ' . number_format( round( hcc_rate_per_sqft( 'grey', 'karachi' ) ) ) . '/sq ft grey (' . $y . '). 80, 120, 240 & 400 sq yd house costs + free calculator.',
 		),
 		'construction-cost-islamabad' => array(
@@ -388,7 +353,7 @@ function hcc_seo_meta_map() {
 			'desc'  => 'Compare ' . $y . ' construction cost per sq ft in Lahore, Karachi, Islamabad, Rawalpindi, Faisalabad, Multan, Peshawar and more — grey structure and complete.',
 		),
 		'construction-material-rates' => array(
-			'title' => 'Material Rates Pakistan ' . hcc_title_year( 'construction-material-rates' ) . ' – Cement, Steel, Bricks, Sand',
+			'title' => 'Material Rates Pakistan ' . $y . ' – Cement, Steel, Bricks, Sand',
 			'desc'  => 'Construction material rates used by our calculator: cement per bag, steel per kg, bricks per 1,000, sand and crush per cft — with rate date and notes.',
 		),
 		'cement-rate-today-pakistan' => array(
@@ -396,7 +361,7 @@ function hcc_seo_meta_map() {
 			'desc'  => 'Cement ki ek bori: PKR ' . number_format( hcc_default_calc_rates()['cement'] ) . ' planning rate, checked ' . hcc_rates_date_human() . '. Brands (Lucky, DG, Bestway, Maple Leaf) and bags needed for 3 Marla to 1 Kanal houses.',
 		),
 		'steel-saria-rate-today' => array(
-			'title' => 'Sariya Rate Today: PKR ' . number_format( hcc_default_calc_rates()['steel'] ) . '/Kg, ' . number_format( hcc_default_calc_rates()['steel'] * 50 ) . ' per 50 Kg, ' . number_format( hcc_default_calc_rates()['steel'] * 40 ) . ' per Man (' . hcc_title_month( 'steel-saria-rate-today' ) . ')',
+			'title' => 'Sariya Rate Today: PKR ' . number_format( hcc_default_calc_rates()['steel'] ) . '/Kg, ' . number_format( hcc_default_calc_rates()['steel'] * 50 ) . ' per 50 Kg, ' . number_format( hcc_default_calc_rates()['steel'] * 40 ) . ' per Man (' . hcc_rates_month() . ')',
 			'desc'  => 'Aaj ka sariya rate: PKR ' . number_format( hcc_default_calc_rates()['steel'] ) . ' per kg, PKR ' . number_format( hcc_default_calc_rates()['steel'] * 40 ) . ' per man (40 kg), PKR ' . number_format( hcc_default_calc_rates()['steel'] * 50 ) . ' per 50 kg, PKR ' . number_format( hcc_default_calc_rates()['steel'] * 1000 ) . ' per ton. 3, 4, 5 sut rate per foot & per 40 ft bar (Grade 60, ' . hcc_material_date_human( 'steel' ) . ').',
 		),
 		'pakistan-construction-cost-index' => array(
