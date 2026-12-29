@@ -138,7 +138,6 @@ function hcc_title_year_holds() {
 		'construction-cost-karachi',
 		'construction-material-rates',
 		'lanter-roof-slab-cost-pakistan',
-		'steel-saria-rate-today',
 	), '2026' );
 }
 /** Year in a page's SEO title and H1: the rates year, unless the page is held. */
