@@ -245,6 +245,7 @@ function hcc_v110_page_definitions() {
 	$img = get_template_directory_uri() . '/assets/img/';
 	$hcc_ver = HCC_VERSION;
 	$y = hcc_year();
+	$ry = hcc_rates_year();
 	$slab = esc_url( HCC_SLAB_SITE );
 	$storey_pct = hcc_storey_complete_premium(); // v1.16.1
 	$f = function ( $plot, $st, $type = 'complete', $city = 'lahore' ) {
@@ -451,7 +452,7 @@ HTML
 	$defs['lanter-roof-slab-cost-pakistan'] = array(
 		'title' => 'Lanter (Roof Slab) Cost in Pakistan (2026): Per Sq Ft Calculator',
 		'content' => <<<HTML
-<p class="quick-answer-box"><strong>Quick answer:</strong> the materials for a 5 inch RCC lanter (roof slab) in 1:2:4 cost about <strong>{$l_psf} per sq ft</strong> at {$y} rates. A 1,000 sq ft lanter needs about <strong>{$l_cement} bags of cement</strong> and <strong>{$l_steel} kg of steel</strong>. Labour and shuttering are extra: <a href="#shuttering-rate">shuttering</a> is roughly {$sh_range} per sq ft, and your contractor can give you the labour rate to add in the calculator.</p>
+<p class="quick-answer-box"><strong>Quick answer:</strong> the materials for a 5 inch RCC lanter (roof slab) in 1:2:4 cost about <strong>{$l_psf} per sq ft</strong> at {$ry} rates. A 1,000 sq ft lanter needs about <strong>{$l_cement} bags of cement</strong> and <strong>{$l_steel} kg of steel</strong>. Labour and shuttering are extra: <a href="#shuttering-rate">shuttering</a> is roughly {$sh_range} per sq ft, and your contractor can give you the labour rate to add in the calculator.</p>
 
 [hcc_lanter_calc]
 
@@ -494,7 +495,7 @@ HTML
 <li><strong>Concrete:</strong> slab area × thickness gives the wet volume; × 1.54 gives the dry volume of cement, sand and crush.</li>
 <li><strong>Mix 1:2:4:</strong> one part cement, two parts sand, four parts crush. One 50 kg bag is 1.25 cft of cement.</li>
 <li><strong>Steel:</strong> 3-sutar (3/8 inch) bars at 6 inch spacing both ways is about 0.68 kg per sq ft; with laps, bends and extra top bars at the supports we use 0.85 kg per sq ft. Your structural drawing may say more for long spans.</li>
-<li><strong>Rates:</strong> cement PKR {$cement_rate} per bag and steel PKR {$steel_rate} per kg ({$y} planning rates). Steel is about {$l_steel_share}% and cement about {$l_cement_share}% of the material cost, so those two rates matter most.</li>
+<li><strong>Rates:</strong> cement PKR {$cement_rate} per bag and steel PKR {$steel_rate} per kg ({$ry} planning rates). Steel is about {$l_steel_share}% and cement about {$l_cement_share}% of the material cost, so those two rates matter most.</li>
 </ul>
 
 <h2>Things that change your lanter cost</h2>

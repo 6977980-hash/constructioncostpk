@@ -30,7 +30,7 @@ $hcc_fl = function ( $slug, $label ) { if ( hcc_page_exists( $slug ) ) echo '<li
 				<strong>ConstructionCostPK</strong>
 			</div>
 			<p>ConstructionCostPK is a free, independent house construction cost calculator and building cost estimator for Pakistan — covering grey structure, complete house and turnkey construction cost per sq ft for any plot from 3 Marla to 2 Kanal.</p>
-			<p>All calculations run in your browser using editable, typical <?php echo esc_html( hcc_year() ); ?> Pakistani market rate assumptions. Nothing you enter is sent to a server unless you choose to send optional feedback.</p>
+			<p>All calculations run in your browser using editable, typical <?php echo esc_html( hcc_rates_year() ); ?> Pakistani market rate assumptions. Nothing you enter is sent to a server unless you choose to send optional feedback.</p>
 		</div>
 		<div>
 			<h3>Quick Links</h3>
@@ -65,7 +65,7 @@ $hcc_fl = function ( $slug, $label ) { if ( hcc_page_exists( $slug ) ) echo '<li
 		</div>
 	</div>
 	<div class="footer-bottom">
-		<p>&copy; <?php echo esc_html( hcc_copyright_year() ); ?> ConstructionCostPK — House Construction Cost Calculator Pakistan. Independent informational tool — not a construction company, contractor or material supplier. Estimates only; always confirm with a licensed contractor before finalizing your budget.</p>
+		<p>&copy; <?php echo esc_html( hcc_year() ); ?> ConstructionCostPK — House Construction Cost Calculator Pakistan. Independent informational tool — not a construction company, contractor or material supplier. Estimates only; always confirm with a licensed contractor before finalizing your budget.</p>
 	</div>
 </footer>
 
