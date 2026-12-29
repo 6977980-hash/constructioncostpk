@@ -1119,7 +1119,8 @@
 
     checkPageBreak(24);
     doc.setFont("helvetica", "italic"); doc.setFontSize(8.5); doc.setTextColor(120, 90, 10);
-    var disclaimerText = "Disclaimer: This is an automated, planning-stage estimate based on editable, typical 2026 Pakistani market rate assumptions. Actual construction cost can vary by location, current market rates, site conditions, structural design, contractor and material brand. This report does not constitute a formal quotation and should not be used as the sole basis for a bank loan, tender or contract — please consult a licensed contractor or structural engineer.";
+    var ratesYear = ((window.hccCalc && window.hccCalc.ratesDate) || "").match(/20\d\d/);
+    var disclaimerText = "Disclaimer: This is an automated, planning-stage estimate based on editable, typical " + (ratesYear ? ratesYear[0] + " " : "") + "Pakistani market rate assumptions. Actual construction cost can vary by location, current market rates, site conditions, structural design, contractor and material brand. This report does not constitute a formal quotation and should not be used as the sole basis for a bank loan, tender or contract — please consult a licensed contractor or structural engineer.";
     var wrapped = doc.splitTextToSize(disclaimerText, pageW - 2 * marginX);
     doc.text(wrapped, marginX, y);
     y += wrapped.length * 4 + 4;

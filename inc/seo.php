@@ -82,6 +82,15 @@ add_action( 'template_redirect', function () {
 	do_action( 'litespeed_control_set_nocache', 'contact form nonce' );
 } );
 
+/* ---------- v1.21.2 — copyright year (Pakistan time); no cached page may outlive 31 December ---------- */
+function hcc_copyright_year() {
+	return gmdate( 'Y', time() + 5 * 3600 );
+}
+add_action( 'template_redirect', function () {
+	$left = gmmktime( 0, 0, 0, 1, 1, (int) hcc_copyright_year() + 1 ) - 5 * 3600 - time();
+	if ( $left < 7 * 86400 ) do_action( 'litespeed_control_set_ttl', max( 60, $left ), 'copyright year changes on 1 January' );
+} );
+
 /* ---------- T7.3 — <html lang="en-PK"> ---------- */
 add_filter( 'language_attributes', function ( $output ) {
 	return str_replace( 'lang="en-US"', 'lang="en-PK"', $output );
