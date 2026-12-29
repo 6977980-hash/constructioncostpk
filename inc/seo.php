@@ -82,13 +82,10 @@ add_action( 'template_redirect', function () {
 	do_action( 'litespeed_control_set_nocache', 'contact form nonce' );
 } );
 
-/* ---------- v1.21.2 — copyright year (Pakistan time); no cached page may outlive 31 December ---------- */
-function hcc_copyright_year() {
-	return gmdate( 'Y', time() + 5 * 3600 );
-}
+/* ---------- v1.21.2 — the year changes at midnight in Pakistan; no cached page may outlive 31 December ---------- */
 add_action( 'template_redirect', function () {
-	$left = gmmktime( 0, 0, 0, 1, 1, (int) hcc_copyright_year() + 1 ) - 5 * 3600 - time();
-	if ( $left < 7 * 86400 ) do_action( 'litespeed_control_set_ttl', max( 60, $left ), 'copyright year changes on 1 January' );
+	$left = gmmktime( 0, 0, 0, 1, 1, (int) hcc_year() + 1 ) - 5 * 3600 - time();
+	if ( $left < 7 * 86400 ) do_action( 'litespeed_control_set_ttl', max( 60, $left ), 'year changes on 1 January' );
 } );
 
 /* ---------- T7.3 — <html lang="en-PK"> ---------- */
@@ -137,7 +134,7 @@ function hcc_llms_txt() {
 		return hcc_page_exists( $k ) ? '- [' . $title . '](' . hcc_page_url( $k ) . ')' . ( $note ? ': ' . $note : '' ) . "\n" : '';
 	};
 	$t  = "# ConstructionCostPK\n";
-	$t .= "> Free house construction cost calculator for Pakistan (" . hcc_year() . " rates). Estimates grey\n> structure, complete and turnkey cost per sq ft, material quantities (cement, steel,\n> bricks, sand, crush) and an itemized PDF report. Rates in PKR, editable per city.\n\n";
+	$t .= "> Free house construction cost calculator for Pakistan (" . hcc_rates_year() . " rates). Estimates grey\n> structure, complete and turnkey cost per sq ft, material quantities (cement, steel,\n> bricks, sand, crush) and an itemized PDF report. Rates in PKR, editable per city.\n\n";
 	$t .= "Headline figures (Lahore, standard quality, rates dated " . hcc_rates_date() . "): complete house " . hcc_format_pkr( hcc_rate_per_sqft( 'complete' ) ) . "/sq ft; grey structure " . hcc_format_pkr( hcc_rate_per_sqft( 'grey' ) ) . "/sq ft; 5 Marla complete " . hcc_format_pkr( hcc_estimate( 1125, 1 )['grandTotal'] ) . ".\n\n";
 	$t .= "## Calculators\n";
 	$t .= '- [House Construction Cost Calculator](' . home_url( '/' ) . "): main tool, all cities\n";

@@ -457,7 +457,7 @@ function hcc_cost_chart_svg() {
 	$bars = array( 'grey' => array( 'Grey', '#9aa6b6' ), 'economy' => array( 'Economy', '#7fa0e8' ), 'standard' => array( 'Standard', '#1558d6' ), 'premium' => array( 'Premium', '#0d3ea1' ), 'turnkey' => array( 'Turnkey', '#b9720f' ) );
 	$max = $b['turnkey'][1];
 	$x = 45;
-	$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 170" width="520" height="170" role="img" aria-labelledby="costChartTitle"><title id="costChartTitle">Construction cost per square foot in Pakistan by quality tier, ' . esc_html( hcc_year() ) . ' (PKR, cheapest to most expensive city)</title><line x1="40" y1="140" x2="510" y2="140" stroke="#c7cedb" stroke-width="1.5"/><g font-family="sans-serif" font-size="10.5" fill="#556070">';
+	$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 170" width="520" height="170" role="img" aria-labelledby="costChartTitle"><title id="costChartTitle">Construction cost per square foot in Pakistan by quality tier, ' . esc_html( hcc_rates_year() ) . ' (PKR, cheapest to most expensive city)</title><line x1="40" y1="140" x2="510" y2="140" stroke="#c7cedb" stroke-width="1.5"/><g font-family="sans-serif" font-size="10.5" fill="#556070">';
 	foreach ( $bars as $k => $bar ) {
 		$h = max( 10, round( 105 * $b[ $k ][1] / $max ) );
 		$svg .= '<rect x="' . $x . '" y="' . ( 140 - $h ) . '" width="60" height="' . $h . '" fill="' . $bar[1] . '"/>';
@@ -529,7 +529,7 @@ function hcc_faq_items() {
 	return array(
 		array(
 			'q' => 'How much does it cost to build a house in Pakistan in ' . $y . '?',
-			'a' => 'At ' . $y . ' planning rates, a complete (structure plus finishing) house in Pakistan\'s major cities costs roughly ' . $band( 'economy' ) . ' per square foot at economy quality, ' . $band( 'standard' ) . ' at standard quality and ' . $band( 'premium' ) . ' at premium quality, depending on city. A grey-structure-only build costs ' . $band( 'grey' ) . ' per square foot. The exact figure depends on plot size, number of storeys, finishing standard and current material rates, which is why an itemized house construction cost calculator is more reliable than a single flat number.',
+			'a' => 'At ' . hcc_rates_year() . ' planning rates, a complete (structure plus finishing) house in Pakistan\'s major cities costs roughly ' . $band( 'economy' ) . ' per square foot at economy quality, ' . $band( 'standard' ) . ' at standard quality and ' . $band( 'premium' ) . ' at premium quality, depending on city. A grey-structure-only build costs ' . $band( 'grey' ) . ' per square foot. The exact figure depends on plot size, number of storeys, finishing standard and current material rates, which is why an itemized house construction cost calculator is more reliable than a single flat number.',
 		),
 		array(
 			'q' => 'What is the construction cost per square foot in Pakistan?',
@@ -868,7 +868,7 @@ function house_cost_calculator_shortcode( $atts ) {
 			<fieldset>
 				<legend>Material &amp; Fee Rates (Advanced)</legend>
 				<details class="advanced">
-					<summary>Customize construction material rates Pakistan <?php echo esc_html( hcc_year() ); ?> for your local market</summary>
+					<summary>Customize construction material rates Pakistan <?php echo esc_html( hcc_rates_year() ); ?> for your local market</summary>
 					<p class="hint" style="margin:10px 0 0;">Defaults are our planning rates, last reviewed <?php echo esc_html( hcc_rates_date_human() ); ?>. Left as they are, the cement, bricks, sand and crush rates follow your city's own prices (Pakistan Bureau of Statistics city prices, shown under the City field). Edit any field below to match your city's current supplier quotations — the calculator then uses your numbers exactly as entered (no city adjustment).</p>
 					<div class="grid">
 						<div class="field">
@@ -964,7 +964,7 @@ function house_cost_calculator_shortcode( $atts ) {
 			</div>
 
 			<div class="disclaimer">
-				<strong>Please note:</strong> These figures are planning-stage estimates based on typical <?php echo esc_html( hcc_year() ); ?> Pakistani market rates and standard material-quantity assumptions, all of which you can edit above. Actual construction cost can vary significantly by exact location, current market rates, site conditions, structural design, contractor and material brand. Always get a written quotation from a licensed contractor or structural engineer before finalizing your budget.
+				<strong>Please note:</strong> These figures are planning-stage estimates based on typical <?php echo esc_html( hcc_rates_year() ); ?> Pakistani market rates and standard material-quantity assumptions, all of which you can edit above. Actual construction cost can vary significantly by exact location, current market rates, site conditions, structural design, contractor and material brand. Always get a written quotation from a licensed contractor or structural engineer before finalizing your budget.
 			</div>
 
 			<div class="result-actions">
@@ -1105,7 +1105,7 @@ function hcc_render_guide( $img_url ) {
 			<div class="accordion-body">
 				<figure class="illo">
 					<?php echo hcc_cost_chart_svg(); // phpcs:ignore -- built from escaped engine numbers ?>
-					<figcaption>Construction cost per square foot in Pakistan by quality tier, cheapest to most expensive city (<?php echo esc_html( hcc_year() ); ?>).</figcaption>
+					<figcaption>Construction cost per square foot in Pakistan by quality tier, cheapest to most expensive city (<?php echo esc_html( hcc_rates_year() ); ?>).</figcaption>
 				</figure>
 				<p>Construction cost per square foot is simply your building cost (without the optional boundary wall and approval fee) divided by total covered area, and it's the most common way contractors and homeowners in Pakistan compare projects — and the fastest way to compare a construction cost calculator Lahore result against a construction cost calculator Karachi or construction cost calculator Islamabad result. At this calculator's current default rates (<?php echo esc_html( hcc_rates_date_human() ); ?>), from the cheapest city to Islamabad, the ranges are:</p>
 				<ul>

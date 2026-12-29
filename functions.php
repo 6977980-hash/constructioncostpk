@@ -4,7 +4,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'HCC_VERSION', '1.21.4' );
+define( 'HCC_VERSION', '1.22.0' );
 
 require get_template_directory() . '/inc/shortcode-calculator.php';
 // v1.8.0 SEO-audit implementation (see docs in the delivery package).
@@ -147,7 +147,7 @@ function hcc_icon_sprite() {
  * pass, and so re-running activation is idempotent (see hcc_create_pages).
  */
 function hcc_page_definitions() {
-	$year          = hcc_year();
+	$year          = hcc_rates_year();
 	$hcc_ver       = HCC_VERSION;
 	// v1.9.0: every figure below is computed from the engine at render time
 	// (pages are rendered live by [hcc_page]), so nothing goes stale.

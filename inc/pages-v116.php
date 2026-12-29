@@ -157,7 +157,7 @@ function hcc_sc_city_labour( $atts ) {
 	$rows[] = array( 'Sand', 'PKR&nbsp;' . number_format( $m['sand'] ) . ' / cft' );
 	$rows[] = array( 'Crush / bajri', 'PKR&nbsp;' . number_format( $m['crush'] ) . ' / cft' );
 	$src = $cm && $cm['own'] ? esc_html( $cm['source'] ) . ( $cm['date'] ? ', ' . esc_html( date_i18n( 'j F Y', strtotime( $cm['date'] . ' 12:00:00' ) ) ) : '' ) : 'our planning rate adjusted by the gap between ' . esc_html( $labels[ $c ] ) . ' and the national average in Pakistan Bureau of Statistics weekly city prices';
-	return hcc_table( array( esc_html( $labels[ $c ] ) . ' rate', 'Rate (' . esc_html( hcc_year() ) . ')' ), $rows )
+	return hcc_table( array( esc_html( $labels[ $c ] ) . ' rate', 'Rate (' . esc_html( hcc_rates_year() ) . ')' ), $rows )
 		. '<p class="hint">Labour-only rates per sq ft of covered area: you buy the material and the thekedar supplies the labour. Cement: ' . $src . '. Bricks, sand and crush: Pakistan Bureau of Statistics city survey, ' . esc_html( hcc_city_materials_month() ) . '. The calculator above uses these rates when you pick ' . esc_html( $labels[ $c ] ) . '.</p>';
 }
 add_shortcode( 'hcc_city_labour', 'hcc_sc_city_labour' );

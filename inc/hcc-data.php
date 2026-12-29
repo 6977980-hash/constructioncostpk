@@ -112,9 +112,16 @@ function hcc_lakh_crore( $n, $precision = null ) {
 function hcc_trim_number( $s ) {
 	return false !== strpos( $s, '.' ) ? rtrim( rtrim( $s, '0' ), '.' ) : $s;
 }
-/** The one year used in titles and copy ("2026") — the year of the rates review. */
+/**
+ * v1.22.0 — the year in titles, headings, questions and the copyright line: the
+ * calendar year in Pakistan, so the whole site turns over on 1 January.
+ */
 function hcc_year() {
-	return gmdate( 'Y', strtotime( hcc_rates_date() . ' 12:00:00' ) );
+	return gmdate( 'Y', time() + 5 * 3600 );
+}
+/** The year the rates were reviewed, for wording that names the rates themselves ("2026 planning rates"). */
+function hcc_rates_year() {
+	return substr( hcc_rates_date(), 0, 4 );
 }
 /** Formatted figures for a plot-size guide page (used inside page templates). */
 function hcc_plot_page_figs( $plot_sqft, $storeys ) {
@@ -217,7 +224,7 @@ function hcc_page_key( $post = null ) {
 }
 /**
  * v1.18.2 — stored page titles end in a fixed "(2026)". On the front end show
- * the year of the rates date instead, so the H1, breadcrumbs and links always
+ * the current year instead (hcc_year()), so the H1, breadcrumbs and links always
  * match the SEO title.
  */
 add_filter( 'the_title', function ( $title, $id = 0 ) {

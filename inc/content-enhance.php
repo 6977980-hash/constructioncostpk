@@ -309,7 +309,7 @@ function hcc_enhance_content( $content ) {
 		}
 		$bottom .= $add;
 	} elseif ( 'disclaimer' === $key ) {
-		$content = preg_replace( '/\bas of 20\d\d\b/', 'as of ' . hcc_year(), $content );
+		$content = preg_replace( '/\bas of 20\d\d\b/', 'as of ' . hcc_rates_year(), $content );
 	} elseif ( 'trust' === $type ) {
 		$bottom .= hcc_author_box();
 	}
